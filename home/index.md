@@ -19,11 +19,12 @@ GreptimeDB keeps metrics, logs and traces in one database. GrepDash reads them i
 
 ## Dashboards you can read in a review
 
-A GrepDash dashboard is a short HCL file, edited with a live preview; problems are listed by line before you save.
+A GrepDash dashboard is a short HCL file. Drag its panels into place and the HCL follows, or edit the HCL itself; problems are listed by line before you save.
 
 - Panel queries in PromQL, SQL, or a `builder` block that writes the SQL for you.
 - Variables list values, databases, tables, columns or a column's values, with multi-select and All. SQL takes Grafana-style macros, including the GreptimeDB Grafana datasource's.
 - Import a Grafana dashboard's JSON model; GrepDash writes the HCL and lists what it could not carry over.
+- Drag, or type: in Graph view, drag a panel to move it, its corner to resize it, or remove it; each change is written into the HCL as a small edit that keeps your comments, and Undo steps back. Code view is the HCL.
 - Nested folders.
 
 Reference: https://jetsquirrel.github.io/grepdash-site/docs/dashboards
@@ -39,11 +40,11 @@ Templates: Import JSON logs, Aggregate over time, Browse a table, Find anomalies
 
 ## Give your agent the same view
 
-GrepDash's MCP server (in the source repository, needs Bun) lets Claude Code, Claude Desktop and editors query GreptimeDB, validate dashboards and draft tasks. It is read-only by default, masks sensitive-looking columns, bounds results, and logs each tool call.
+GrepDash's MCP server lets Claude Code, Claude Desktop and editors query GreptimeDB, validate dashboards and draft tasks. Install it from Settings → AI assistants (MCP), which writes the setup for your connection; each release also has it for download, and it runs from source with Bun. It is read-only by default, masks sensitive-looking columns, bounds results, and logs each tool call.
 
 ```sh
-git clone https://github.com/JetSquirrel/GrepDash
-claude mcp add grepdash -- bun GrepDash/mcp/server.ts --url http://localhost:4000 --database public
+# Settings → AI assistants (MCP) → Install MCP server, then:
+claude mcp add grepdash -- /path/to/grepdash-mcp --url http://localhost:4000 --database public
 ```
 
 Setup: https://jetsquirrel.github.io/grepdash-site/docs/mcp

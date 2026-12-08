@@ -1,6 +1,6 @@
 ---
 title: "GrepDash 的 GreptimeDB MCP 服务"
-description: "用 Bun 运行 GrepDash 的 MCP 服务：接入 Claude Code 或 JSON 配置，工具、资源和提示词，只读保护，全部参数，以及任务草稿。"
+description: "在设置里或从发布页安装 GrepDash 的 MCP 服务，或用 Bun 运行；接入 Claude Code 或 JSON 配置。工具、只读保护、全部参数和任务草稿。"
 ---
 
 # MCP 服务
@@ -11,7 +11,37 @@ GrepDash 的 MCP 服务让 Claude Code、Claude Desktop、编辑器等 MCP 客�
 
 ## 安装 {#install}
 
-MCP 服务在源码仓库里，不在桌面版下载包里。你需要克隆仓库并安装 [Bun](https://bun.sh)，没有其他依赖。
+服务是一个独立的程序 `grepdash-mcp`，不需要安装别的东西。有三种获取方式。
+
+::: info 0.1.0 之后的版本
+设置里的卡片和发布页的下载，从 0.1.0 之后的第一个 GrepDash 版本开始提供。用 0.1.0 时，请[从源码运行](#from-source)。
+:::
+
+### 在应用里安装 {#from-the-app}
+
+打开 **Settings → AI assistants (MCP)**，点 **Install MCP server**。GrepDash 从 GitHub 发布页下载与自身版本相同、适合这台电脑的服务，用发布页的 `SHA256SUMS` 校验，然后放在 GrepDash 数据目录的 `mcp` 文件夹里。电脑上的其他东西都不会改动。
+
+之后卡片显示 **Installed ·** 和版本号，并针对当前连接给出两份配置，各带一个复制按钮：
+
+- **Claude Code: run in a terminal**：一条 `claude mcp add grepdash …` 命令。
+- **Claude Desktop, Cursor, VS Code: add to the MCP settings file**：一段 `mcpServers` 配置。
+
+两份配置都带上连接的地址、数据库和时区。打开 **Allow writes** 会加上 `--allow-write true`；默认关闭（**Read-only: assistants can only read (recommended)**）。如果连接设置了用户名，配置里会有 `GREPTIMEDB_USER` 和占位符 `<password>`：GrepDash 从不复制密码，请自己填上。
+
+GrepDash 升级后，卡片会提示服务版本较旧，并提供 **Update to** 新版本。先退出正在运行该服务的助手：在 Windows 上，运行中的服务无法被替换。
+
+### 从发布页下载 {#from-a-release}
+
+0.1.0 之后的每个 [GitHub 发布](https://github.com/JetSquirrel/GrepDash/releases)都附带 Windows（x86_64）、Linux（x86_64）和 macOS（Apple 芯片）版的服务，文件名为 `grepdash-mcp-<版本>-<平台>-<架构>.tar.gz`，并列在 `SHA256SUMS` 里。每个压缩包里只有这一个程序：
+
+```sh
+tar -xzf grepdash-mcp-<版本>-linux-x86_64.tar.gz
+./grepdash-mcp --help
+```
+
+### 从源码运行 {#from-source}
+
+需要克隆仓库并安装 [Bun](https://bun.sh)：
 
 ```sh
 git clone https://github.com/JetSquirrel/GrepDash
@@ -19,17 +49,19 @@ cd GrepDash
 bun mcp/server.ts --help
 ```
 
+下文示例里运行 `grepdash-mcp` 的地方，换成 `bun /path/to/GrepDash/mcp/server.ts`，路径用你克隆的仓库的绝对路径。
+
 `--help` 会列出所有选项。
 
 ## 接入客户端 {#clients}
 
+应用的设置卡片会替你生成这些配置。手动配置时，用你安装的程序的路径。
+
 ### Claude Code
 
 ```sh
-claude mcp add grepdash -- bun /path/to/GrepDash/mcp/server.ts --url http://localhost:4000 --database public
+claude mcp add grepdash -- /path/to/grepdash-mcp --url http://localhost:4000 --database public
 ```
-
-把路径换成你克隆的仓库的绝对路径。
 
 ### 使用 JSON 配置的客户端
 
@@ -37,22 +69,21 @@ claude mcp add grepdash -- bun /path/to/GrepDash/mcp/server.ts --url http://loca
 {
   "mcpServers": {
     "grepdash": {
-      "command": "bun",
-      "args": ["/path/to/GrepDash/mcp/server.ts"],
-      "env": { "GREPTIMEDB_URL": "http://localhost:4000", "GREPTIMEDB_DATABASE": "public" }
+      "command": "/path/to/grepdash-mcp",
+      "args": ["--url", "http://localhost:4000", "--database", "public"]
     }
   }
 }
 ```
 
-每个参数都有对应的环境变量，见[选项](#options)。
+从源码运行时，`command` 是 `bun`，`args` 以 `mcp/server.ts` 的路径开头。每个参数都有对应的环境变量，也可以写在 `env` 对象里，见[选项](#options)。
 
 ### 通过 HTTP
 
 服务默认通过 stdio 通信。加上 `--transport http` 后，它会在 `http://127.0.0.1:8080/mcp` 上提供无状态的 Streamable HTTP：
 
 ```sh
-bun mcp/server.ts --transport http --listen-port 8080
+grepdash-mcp --transport http --listen-port 8080
 ```
 
 ## 工具 {#tools}
@@ -166,4 +197,4 @@ AI 助手的使用流程：
 
 ## 测试 {#tests}
 
-在仓库里执行 `bun test mcp`，会用一个模拟的 GreptimeDB 运行服务的测试。
+在仓库里执行 `bun test ./mcp`，会用一个模拟的 GreptimeDB 运行服务的测试。

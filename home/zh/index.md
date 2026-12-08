@@ -19,11 +19,12 @@ GreptimeDB 把指标、日志和链路存在同一个数据库里。GrepDash 在
 
 ## 看板是能放进代码评审的文本
 
-GrepDash 的看板就是一个简短的 HCL 文件，边改边看实时预览，保存之前按行列出问题。
+GrepDash 的看板就是一个简短的 HCL 文件。拖动面板摆好位置，HCL 会跟着改；也可以直接改 HCL。保存之前按行列出问题。
 
 - 面板查询可以用 PromQL、SQL，或者用 `builder` 块描述，由 GrepDash 生成 SQL。
 - 变量可以列出固定值、数据库、表、列，或者某一列的取值，支持多选和 All。SQL 支持 Grafana 风格的宏，GreptimeDB Grafana 数据源的宏也能用。
 - 粘贴 Grafana 看板的 JSON 模型，GrepDash 生成 HCL，并列出没能迁过来的部分。
+- 拖一拖，或者直接写：在 Graph 视图里拖动面板来移动，拖动右下角来调整大小，也可以删除面板；每个改动都以一次小的文本编辑写进 HCL，注释不会丢，Undo 可以撤回。Code 视图就是 HCL。
 - 支持多层文件夹。
 
 参考文档：https://jetsquirrel.github.io/grepdash-site/docs/zh/dashboards
@@ -39,11 +40,11 @@ GrepDash 的看板就是一个简短的 HCL 文件，边改边看实时预览，
 
 ## 让 agent 也看到同样的东西
 
-GrepDash 的 MCP 服务在源码仓库里，只需要 Bun。Claude Code、Claude Desktop 和各种编辑器可以通过它查询 GreptimeDB、校验看板、起草任务。默认只读，会给敏感列脱敏，结果有上限，每次工具调用都有记录。
+Claude Code、Claude Desktop 和各种编辑器可以通过 GrepDash 的 MCP 服务查询 GreptimeDB、校验看板、起草任务。在 Settings → AI assistants (MCP) 里安装，卡片会针对当前连接生成配置；每个发布版也附带它的下载，也可以用 Bun 从源码运行。默认只读，会给敏感列脱敏，结果有上限，每次工具调用都有记录。
 
 ```sh
-git clone https://github.com/JetSquirrel/GrepDash
-claude mcp add grepdash -- bun GrepDash/mcp/server.ts --url http://localhost:4000 --database public
+# Settings → AI assistants (MCP) → Install MCP server，然后：
+claude mcp add grepdash -- /path/to/grepdash-mcp --url http://localhost:4000 --database public
 ```
 
 配置说明：https://jetsquirrel.github.io/grepdash-site/docs/zh/mcp

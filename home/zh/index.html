@@ -68,13 +68,13 @@
       "codeRepository": "https://github.com/JetSquirrel/GrepDash",
       "image": "https://jetsquirrel.github.io/grepdash-site/og-image.png",
       "featureList": [
-        "Dashboards written in HCL with a live preview, variables, Grafana-style macros and a query builder",
+        "Dashboards written in HCL, with panels you drag and resize into place, variables, Grafana-style macros and a query builder",
         "Import Grafana dashboard JSON",
         "PromQL metrics explorer, log search with live tail, trace waterfall and service map",
         "Task templates that preview with a dry run before they write: import JSON logs, aggregate over time, find anomalies, search logs, set data retention",
         "Tables, SQL, line protocol and log writes, pipelines and flows",
         "Install and start a local GreptimeDB from the app",
-        "An MCP server for AI agents, read-only by default"
+        "An MCP server for AI agents, installed from Settings, read-only by default"
       ],
       "author": { "@type": "Person", "name": "JetSquirrel", "url": "https://github.com/JetSquirrel" },
       "publisher": { "@id": "https://jetsquirrel.github.io/grepdash-site/#organization" }
@@ -157,7 +157,7 @@
             <span class="chip conn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>Local</span>
           </div>
 
-          <!-- Dashboards: the HCL editor and its live preview. -->
+          <!-- Dashboards: the editor, in Graph view (drag panels) or Code view (the HCL). -->
           <div class="app-main" data-pane="dash">
             <div class="app-bar">
               <div class="menu-host">
@@ -168,11 +168,16 @@
                   <button type="button" role="menuitem" data-add="builder">Builder panel (no SQL)</button>
                 </div>
               </div>
+              <div class="seg" role="group" aria-label="Editor view">
+                <button type="button" data-view-btn="graph" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="18" height="8" rx="1.5"/></svg>Graph</button>
+                <button type="button" data-view-btn="code" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Code</button>
+              </div>
+              <button type="button" class="btn ghost" data-undo disabled title="Undo the last layout change" aria-label="Undo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="wide">Undo</span></button>
               <span class="spacer"></span>
               <button type="button" class="btn ghost hide-narrow">Cancel</button>
               <button type="button" class="btn primary" data-save><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 3v5h7M8 21v-7h8v7"/></svg>Save</button>
             </div>
-            <div class="dash">
+            <div class="dash" data-view="graph">
 <pre class="editor" data-editor aria-label="Dashboard HCL" tabindex="0">
 dashboard "service-overview" {
   title      = "Service overview"
@@ -260,7 +265,7 @@ dashboard "service-overview" {
           <!-- MCP: an agent using GrepDash's MCP server. -->
           <div class="app-main" data-pane="mcp" hidden>
             <div class="term" aria-label="一段示例 agent 会话" tabindex="0">
-              <p class="dim">$ claude mcp add grepdash -- bun /path/to/grepdash/mcp/server.ts --url http://localhost:4000 --database public</p>
+              <p class="dim">$ claude mcp add grepdash -- /path/to/grepdash-mcp --url http://localhost:4000 --database public</p>
               <p class="term-line you">Which host got slower in the last hour?</p>
               <p class="term-line call">grepdash execute_tql  max by (host) (http_latency_ms{__field__="p99"})  start now-1h, step 1m</p>
               <p class="term-line out">web-3 climbs from 190 to 318 at 09:41; web-1 and web-2 stay near 180 and 200</p>
@@ -285,7 +290,7 @@ dashboard "service-overview" {
       <span class="sr-only" role="status" aria-live="polite" data-announce></span>
     </div>
 
-    <p class="demo-caption" data-caption="dash">在变量栏里选主机，或者点 <b>Add panel</b> 加一个面板：左边的 HCL 和右边的预览会一起变。数据为示例。</p>
+    <p class="demo-caption" data-caption="dash">按住面板右上角的把手拖动它，在变量栏里选主机，或者点 <b>Add panel</b> 加一个面板。然后切到 <b>Code</b>：HCL 已经跟着改好了。数据为示例。</p>
     <p class="demo-caption" data-caption="task" hidden>选中一个步骤，可以看到它的设置和示例数据。试试在 <b>Parse timestamp</b> 上点 <b>Move up</b>，再点 <b>Preview</b>。数据为示例。</p>
     <p class="demo-caption" data-caption="mcp" hidden>agent 通过 GrepDash 的 MCP 服务读取 GreptimeDB。除非启动时加上 <code>--allow-write true</code>，写操作一律拒绝。这是一段示例会话。</p>
   </div>
@@ -323,7 +328,7 @@ dashboard "service-overview" {
       <div>
         <div class="section-head">
           <h2>看板是能放进代码评审的文本</h2>
-          <p>GrepDash 的看板就是一个简短的 HCL 文件。边改边看实时预览，保存之前按行列出问题。</p>
+          <p>GrepDash 的看板就是一个简短的 HCL 文件。拖动面板摆好位置，HCL 会跟着改；也可以直接改 HCL。保存之前按行列出问题。</p>
         </div>
 <pre class="code"><code><span class="k">panel</span> <span class="s">"cpu"</span> {
   type = <span class="s">"timeseries"</span>
@@ -344,6 +349,8 @@ dashboard "service-overview" {
         <dd>变量可以列出固定值、数据库、表、列，或者某一列的取值，支持多选和 All。SQL 支持 Grafana 风格的宏，比如 <code>$__timeFilter(ts)</code>，GreptimeDB Grafana 数据源的宏也能用。</dd>
         <dt>带上你的 Grafana 看板</dt>
         <dd>粘贴看板的 JSON 模型，GrepDash 生成对应的 HCL，并列出没能迁过来的部分，比如 Loki 查询和插件面板。</dd>
+        <dt>拖一拖，或者直接写</dt>
+        <dd>在 <b>Graph</b> 视图里，拖动面板来移动，拖动右下角来调整大小，也可以删除面板；每个改动都以一次小的文本编辑写进 HCL，注释不会丢。<b>Undo</b> 可以撤回。<b>Code</b> 视图就是 HCL。</dd>
         <dt>文件夹</dt>
         <dd>看板可以放进多层文件夹，一个按钮就能移动。</dd>
         <dd><a class="more" href="/grepdash-site/docs/zh/dashboards">看板参考文档</a></dd>
@@ -380,10 +387,10 @@ dashboard "service-overview" {
       <div>
         <div class="section-head">
           <h2>让 agent 也看到同样的东西</h2>
-          <p>通过 GrepDash 的 MCP 服务，Claude Code、Claude Desktop 和各种编辑器可以查询 GreptimeDB、校验看板、起草任务。只需要安装 Bun。</p>
+          <p>通过 GrepDash 的 MCP 服务，Claude Code、Claude Desktop 和各种编辑器可以查询 GreptimeDB、校验看板、起草任务。在 <b>Settings → AI assistants (MCP)</b> 里安装，再复制卡片针对当前连接生成的配置即可。</p>
         </div>
-<pre class="code"><code>git clone https://github.com/JetSquirrel/GrepDash
-claude mcp add grepdash -- bun GrepDash/mcp/server.ts \
+<pre class="code"><code><span class="c"># Settings → AI assistants (MCP) → Install MCP server，然后：</span>
+claude mcp add grepdash -- /path/to/grepdash-mcp \
   --url http://localhost:4000 --database public</code></pre>
         <a class="more" href="/grepdash-site/docs/zh/mcp">配置 MCP 服务</a>
       </div>

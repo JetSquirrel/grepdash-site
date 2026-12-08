@@ -1,6 +1,6 @@
 ---
 title: "GrepDash MCP server for GreptimeDB"
-description: "Run GrepDash's MCP server with Bun: add it to Claude Code or a JSON config, its tools, resources and prompts, read-only safety, every flag, and drafts."
+description: "Install GrepDash's MCP server from Settings or a release, or run it with Bun; add it to Claude Code or a JSON config. Tools, safety, every flag, drafts."
 ---
 
 # MCP server
@@ -11,7 +11,37 @@ The server is **read-only unless you start it with `--allow-write true`**.
 
 ## Install {#install}
 
-The server ships in the source repository, not in the desktop download. You need a clone and [Bun](https://bun.sh); it has no other dependencies.
+The server is one program, `grepdash-mcp`, with nothing else to install. There are three ways to get it.
+
+::: info Releases after 0.1.0
+The Settings card and the release downloads come with the first GrepDash release after 0.1.0. With 0.1.0, [run the server from source](#from-source).
+:::
+
+### From the app {#from-the-app}
+
+Open **Settings → AI assistants (MCP)** and click **Install MCP server**. GrepDash downloads the server of its own version for this computer from the GitHub release, checks it against the release's `SHA256SUMS` and keeps it in the `mcp` folder of GrepDash's data folder. Nothing else on the computer changes.
+
+The card then shows **Installed ·** and the version, and two setups for the connection in use, each with a copy button:
+
+- **Claude Code: run in a terminal**: a `claude mcp add grepdash …` command.
+- **Claude Desktop, Cursor, VS Code: add to the MCP settings file**: an `mcpServers` entry.
+
+Both carry the connection's address, database and timezone. **Allow writes** adds `--allow-write true`; it is off by default (**Read-only: assistants can only read (recommended)**). When the connection has a username, the setup carries `GREPTIMEDB_USER` and the placeholder `<password>`: GrepDash never copies a password, so put it in by hand.
+
+When GrepDash is updated, the card says the server is older and offers **Update to** the new version. Quit the assistants that run the server first: on Windows a running server can't be replaced.
+
+### From a release {#from-a-release}
+
+Each [GitHub release](https://github.com/JetSquirrel/GrepDash/releases) after 0.1.0 has the server for Windows (x86_64), Linux (x86_64) and macOS (Apple silicon), as `grepdash-mcp-<version>-<platform>-<arch>.tar.gz`, listed in `SHA256SUMS`. Each archive holds the one program:
+
+```sh
+tar -xzf grepdash-mcp-<version>-linux-x86_64.tar.gz
+./grepdash-mcp --help
+```
+
+### From source {#from-source}
+
+You need a clone and [Bun](https://bun.sh):
 
 ```sh
 git clone https://github.com/JetSquirrel/GrepDash
@@ -19,17 +49,19 @@ cd GrepDash
 bun mcp/server.ts --help
 ```
 
+Wherever the examples below run `grepdash-mcp`, run `bun /path/to/GrepDash/mcp/server.ts` with the absolute path of your clone.
+
 `--help` prints every option.
 
 ## Add it to a client {#clients}
 
+The app's Settings card writes these for you. By hand, use the path of the program you installed.
+
 ### Claude Code
 
 ```sh
-claude mcp add grepdash -- bun /path/to/GrepDash/mcp/server.ts --url http://localhost:4000 --database public
+claude mcp add grepdash -- /path/to/grepdash-mcp --url http://localhost:4000 --database public
 ```
-
-Use the absolute path of your clone.
 
 ### A client with JSON configuration
 
@@ -37,22 +69,21 @@ Use the absolute path of your clone.
 {
   "mcpServers": {
     "grepdash": {
-      "command": "bun",
-      "args": ["/path/to/GrepDash/mcp/server.ts"],
-      "env": { "GREPTIMEDB_URL": "http://localhost:4000", "GREPTIMEDB_DATABASE": "public" }
+      "command": "/path/to/grepdash-mcp",
+      "args": ["--url", "http://localhost:4000", "--database", "public"]
     }
   }
 }
 ```
 
-Every flag has an environment variable; see [Options](#options).
+From source, `command` is `bun` and `args` start with the path of `mcp/server.ts`. Every flag has an environment variable, which you can put in an `env` object instead; see [Options](#options).
 
 ### Over HTTP
 
 By default the server speaks MCP over stdio. With `--transport http` it serves stateless Streamable HTTP at `http://127.0.0.1:8080/mcp`:
 
 ```sh
-bun mcp/server.ts --transport http --listen-port 8080
+grepdash-mcp --transport http --listen-port 8080
 ```
 
 ## Tools {#tools}
@@ -166,4 +197,4 @@ A malformed timestamp in an import's sample is reported with its record and fiel
 
 ## Tests {#tests}
 
-In the repository, `bun test mcp` runs the server's tests against a stubbed GreptimeDB.
+In the repository, `bun test ./mcp` runs the server's tests against a stubbed GreptimeDB.

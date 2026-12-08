@@ -244,6 +244,9 @@
   border-color: transparent;
   background: transparent;
 }
+.btn[hidden] {
+  display: none;
+}
 .btn[disabled] {
   opacity: 0.55;
   cursor: default;
@@ -256,17 +259,61 @@
   outline-offset: 2px;
 }
 
-/* ---- Dashboards: HCL beside its live preview ---------------------------- */
+/* ---- Dashboards: the dashboard (Graph) or its HCL (Code) ---------------- */
 
 .dash {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  display: flex;
+  flex-direction: column;
+}
+.dash > .editor,
+.dash > .preview {
+  flex: 1;
+  min-height: 0;
+}
+.dash[data-view="graph"] > .editor,
+.dash[data-view="code"] > .preview {
+  display: none;
+}
+
+/* Graph | Code, as the app's segmented control. */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--a-muted);
+}
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--a-muted-fg);
+  cursor: pointer;
+}
+.seg button .ico {
+  width: 13px;
+  height: 13px;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--a-bg);
+  color: var(--a-fg);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.seg button:focus-visible {
+  outline: 2px solid var(--a-primary);
+  outline-offset: 1px;
 }
 
 .editor {
-  border-right: 1px solid var(--a-border);
   overflow: auto;
   background: var(--a-bg);
   font: 11.5px/1.62 var(--mono);
@@ -371,6 +418,57 @@
   margin: 0 0 4px;
   font-size: 12px;
   font-weight: 600;
+}
+/* In Graph view a panel moves by the grip in its header. */
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.panel-head h5 {
+  flex: 1;
+  min-width: 0;
+}
+.grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  margin: -3px -5px 0 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--a-muted-fg);
+  cursor: grab;
+  touch-action: none;
+}
+.grip:hover,
+.panel.dragging .grip {
+  background: var(--a-accent);
+  color: var(--a-accent-fg);
+}
+.grip:focus-visible {
+  outline: 2px solid var(--a-primary);
+  outline-offset: 1px;
+}
+.grip svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.panel.dragging {
+  z-index: 5;
+  opacity: 0.88;
+  border-color: var(--a-primary);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.16);
+  cursor: grabbing;
+}
+.panel.drop-before {
+  box-shadow: -4px 0 0 var(--a-primary);
+}
+.panel.drop-after {
+  box-shadow: 4px 0 0 var(--a-primary);
 }
 .panel.w6 {
   grid-column: span 6;
@@ -818,14 +916,6 @@
 }
 
 @media (max-width: 760px) {
-  .dash {
-    grid-template-columns: 1fr;
-    grid-template-rows: 170px minmax(0, 1fr);
-  }
-  .editor {
-    border-right: 0;
-    border-bottom: 1px solid var(--a-border);
-  }
   .panel.w6,
   .panel.w8 {
     grid-column: span 12;
@@ -835,7 +925,8 @@
     grid-column: span 24;
   }
   .chip.conn,
-  .app-bar .hide-narrow {
+  .app-bar .hide-narrow,
+  .app-bar .wide {
     display: none;
   }
   .steps-row {
@@ -854,6 +945,9 @@
 
 @media (max-width: 480px) {
   .app-side {
+    display: none;
+  }
+  .seg button .ico {
     display: none;
   }
   .app-body {
