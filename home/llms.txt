@@ -1,0 +1,21 @@
+# GrepDash
+
+> GrepDash is a free, unofficial desktop app for GreptimeDB (Windows x86-64, macOS Apple silicon, Linux x86-64): dashboards written in HCL with a live preview, a PromQL metrics explorer, log search with live tail, a trace waterfall and service map, task templates that preview with a dry run before they write, tables/SQL/writes/pipelines/flows, and an MCP server for AI agents that is read-only by default. It is a community project, not made by or affiliated with Greptime.
+
+The product page is also served as Markdown, and every documentation page is served as Markdown at its address plus `.md`.
+
+## Product page
+
+- [GrepDash (English)](https://jetsquirrel.github.io/grepdash-site/index.md)
+- [GrepDash（简体中文）](https://jetsquirrel.github.io/grepdash-site/zh/index.md)
+
+## Documentation
+
+- [Documentation index, every page in English and Chinese](https://jetsquirrel.github.io/grepdash-site/docs/llms.txt)
+- [All English documentation in one file](https://jetsquirrel.github.io/grepdash-site/docs/llms-full.txt)
+- [全部中文文档（单个文件）](https://jetsquirrel.github.io/grepdash-site/docs/zh/llms-full.txt)
+
+## Source and downloads
+
+- [Source code](https://github.com/JetSquirrel/GrepDash)
+- [Latest release](https://github.com/JetSquirrel/GrepDash/releases/latest)

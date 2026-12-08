@@ -1,0 +1,884 @@
+/* The GrepDash window, drawn in HTML. Colors are the app's own theme tokens
+ * (GrepDash/nsh.json), light and dark, so the drawing follows the reader's
+ * appearance the way the app does. The demos run on bundled sample data and
+ * make no network requests. */
+
+.app {
+  --a-bg: #ffffff;
+  --a-fg: #0f1222;
+  --a-muted: #f5f6f9;
+  --a-muted-fg: #666b80;
+  --a-border: #e4e6ee;
+  --a-input: #d9dce6;
+  --a-primary: #5b4fe0;
+  --a-primary-fg: #ffffff;
+  --a-accent: #eef0fb;
+  --a-accent-fg: #2a2370;
+  --a-sidebar: #f7f8fb;
+  --a-sidebar-fg: #3a3f55;
+  --a-sidebar-accent: #eaebf5;
+  --a-c1: #5b4fe0;
+  --a-c2: #14a37f;
+  --a-c3: #e08a1e;
+  --a-c4: #d93b78;
+  --a-c5: #2b8fd6;
+  --a-success: #14a37f;
+  --a-warning: #d98a10;
+  --a-danger: #d93b3b;
+  --a-code-k: #7a3fb0;
+  --a-code-s: #1f7a4d;
+  --a-code-c: #808599;
+  --a-code-n: #a44c00;
+
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--a-bg);
+  color: var(--a-fg);
+  box-shadow: 0 1px 0 rgba(12, 40, 30, 0.12), 0 24px 60px -18px rgba(12, 40, 30, 0.45);
+  font: 400 13px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  .app {
+    --a-bg: #0d0f17;
+    --a-fg: #e6e8f2;
+    --a-muted: #171a27;
+    --a-muted-fg: #8b90a8;
+    --a-border: #242838;
+    --a-input: #2c3144;
+    --a-primary: #7d73ff;
+    --a-primary-fg: #0d0f17;
+    --a-accent: #232845;
+    --a-accent-fg: #dcdaff;
+    --a-sidebar: #10121c;
+    --a-sidebar-fg: #b8bccf;
+    --a-sidebar-accent: #1c2033;
+    --a-c1: #8b82ff;
+    --a-c2: #2fc79d;
+    --a-c3: #f0a43c;
+    --a-c4: #f06aa0;
+    --a-c5: #4fb0f5;
+    --a-success: #2fc79d;
+    --a-warning: #f0a43c;
+    --a-danger: #f05d5d;
+    --a-code-k: #c9a6f5;
+    --a-code-s: #8fd9a8;
+    --a-code-c: #8b90a8;
+    --a-code-n: #f0b070;
+  }
+}
+
+.app button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.app-chrome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  background: var(--a-sidebar);
+  border-bottom: 1px solid var(--a-border);
+}
+.app-chrome i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.app-chrome i:nth-child(2) {
+  background: #febc2e;
+}
+.app-chrome i:nth-child(3) {
+  background: #28c840;
+}
+.app-chrome span {
+  flex: 1;
+  text-align: center;
+  margin-right: 52px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--a-muted-fg);
+}
+
+.app-body {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  height: 540px;
+}
+
+.app-side {
+  background: var(--a-sidebar);
+  border-right: 1px solid var(--a-border);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--a-sidebar-fg);
+}
+.app-side .logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px 12px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--a-fg);
+}
+.app-side .logo img {
+  width: 22px;
+  height: 22px;
+}
+.app-side h4 {
+  margin: 10px 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--a-muted-fg);
+}
+.app-side .item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 7px;
+}
+.app-side .item.on {
+  background: var(--a-sidebar-accent);
+  color: var(--a-fg);
+  font-weight: 600;
+}
+.app-side .item.on svg {
+  color: var(--a-primary);
+}
+.app-side .grow {
+  flex: 1;
+}
+
+.ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.app-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--a-border);
+}
+.app-top b {
+  flex: 1;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--a-border);
+  border-radius: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.chip .ico {
+  width: 13px;
+  height: 13px;
+  color: var(--a-muted-fg);
+}
+
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--a-border);
+}
+.app-bar .spacer {
+  flex: 1;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--a-input);
+  border-radius: 7px;
+  background: var(--a-bg);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.btn .ico {
+  width: 14px;
+  height: 14px;
+}
+.btn.primary {
+  background: var(--a-primary);
+  border-color: var(--a-primary);
+  color: var(--a-primary-fg);
+}
+.btn.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn:focus-visible,
+.app [role="tab"]:focus-visible,
+.app .step:focus-visible,
+.app .var:focus-visible {
+  outline: 2px solid var(--a-primary);
+  outline-offset: 2px;
+}
+
+/* ---- Dashboards: HCL beside its live preview ---------------------------- */
+
+.dash {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+}
+
+.editor {
+  border-right: 1px solid var(--a-border);
+  overflow: auto;
+  background: var(--a-bg);
+  font: 11.5px/1.62 var(--mono);
+  padding: 10px 0;
+  counter-reset: ln;
+}
+.editor .ln {
+  display: block;
+  padding: 0 12px 0 44px;
+  position: relative;
+  white-space: pre;
+  counter-increment: ln;
+}
+.editor .ln::before {
+  content: counter(ln);
+  position: absolute;
+  left: 0;
+  width: 32px;
+  text-align: right;
+  color: var(--a-muted-fg);
+  opacity: 0.7;
+}
+.editor .ln.new {
+  background: var(--a-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editor .ln.new {
+    animation: settle 1.6s ease-out forwards;
+  }
+}
+@keyframes settle {
+  from {
+    background: color-mix(in srgb, var(--a-primary) 26%, transparent);
+  }
+  to {
+    background: var(--a-accent);
+  }
+}
+.editor .k {
+  color: var(--a-code-k);
+}
+.editor .s {
+  color: var(--a-code-s);
+}
+.editor .c {
+  color: var(--a-code-c);
+}
+.editor .n {
+  color: var(--a-code-n);
+}
+
+.preview {
+  overflow: auto;
+  background: var(--a-muted);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vars {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+}
+.vars .label {
+  color: var(--a-muted-fg);
+  margin-right: 2px;
+}
+.var {
+  border: 1px solid var(--a-input);
+  background: var(--a-bg);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+.var[aria-pressed="true"] {
+  background: var(--a-accent);
+  border-color: var(--a-primary);
+  color: var(--a-accent-fg);
+  font-weight: 600;
+}
+.vars .range {
+  margin-left: auto;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 8px;
+}
+.panel {
+  background: var(--a-bg);
+  border: 1px solid var(--a-border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  min-width: 0;
+  position: relative;
+}
+.panel h5 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.panel.w6 {
+  grid-column: span 6;
+}
+.panel.w8 {
+  grid-column: span 8;
+}
+.panel.w12 {
+  grid-column: span 12;
+}
+.panel.w18 {
+  grid-column: span 18;
+}
+.panel.w24 {
+  grid-column: span 24;
+}
+.panel.new {
+  border-color: var(--a-primary);
+}
+.stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.stat-value small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--a-muted-fg);
+  margin-left: 2px;
+}
+.stat-value.warn {
+  color: var(--a-warning);
+}
+.stat-value.bad {
+  color: var(--a-danger);
+}
+.panel .sub {
+  font-size: 11px;
+  color: var(--a-muted-fg);
+}
+.chart {
+  display: block;
+  width: 100%;
+  height: 112px;
+  overflow: visible;
+}
+.chart .grid line {
+  stroke: var(--a-border);
+  stroke-width: 1;
+}
+.chart .axis text {
+  fill: var(--a-muted-fg);
+  font-size: 9px;
+}
+.chart .series path {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.chart .cursor line {
+  stroke: var(--a-muted-fg);
+  stroke-dasharray: 2 3;
+}
+.chart .bars rect {
+  rx: 1.5;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--a-muted-fg);
+}
+.legend i {
+  display: inline-block;
+  width: 9px;
+  height: 3px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.legend b {
+  color: var(--a-fg);
+  font-weight: 600;
+  margin-left: 3px;
+}
+.tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--a-fg);
+  color: var(--a-bg);
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  z-index: 2;
+}
+.tip[hidden] {
+  display: none;
+}
+.loglines {
+  font: 11px/1.6 var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.loglines div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.loglines time {
+  color: var(--a-muted-fg);
+  margin-right: 8px;
+}
+.loglines .lv {
+  display: inline-block;
+  width: 42px;
+  font-weight: 700;
+}
+.lv.error {
+  color: var(--a-danger);
+}
+.lv.warn {
+  color: var(--a-warning);
+}
+.lv.info {
+  color: var(--a-success);
+}
+
+.menu {
+  position: absolute;
+  z-index: 3;
+  top: 34px;
+  left: 0;
+  min-width: 170px;
+  padding: 4px;
+  background: var(--a-bg);
+  border: 1px solid var(--a-border);
+  border-radius: 9px;
+  box-shadow: 0 10px 28px rgba(15, 18, 34, 0.18);
+}
+.menu[hidden] {
+  display: none;
+}
+.menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.menu button:hover,
+.menu button:focus-visible {
+  background: var(--a-accent);
+  outline: none;
+}
+.menu-host {
+  position: relative;
+}
+
+/* ---- Start a task: steps, then the selected step ------------------------ */
+
+.task {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.task-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.task-head b {
+  font-size: 14px;
+}
+.task-head span {
+  color: var(--a-muted-fg);
+  font-size: 12px;
+}
+.steps-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+.step {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  border: 1px solid var(--a-border);
+  background: var(--a-bg);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.step b {
+  font-size: 12px;
+}
+.step span {
+  font-size: 11px;
+  color: var(--a-muted-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.step[aria-selected="true"] {
+  border-color: var(--a-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--a-primary) 22%, transparent);
+}
+.step.issue span {
+  color: var(--a-danger);
+}
+.link {
+  flex: none;
+  width: 18px;
+  align-self: center;
+  height: 2px;
+  background: var(--a-border);
+}
+.step-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 12px;
+  border: 1px solid var(--a-border);
+  border-radius: 9px;
+  padding: 12px;
+}
+.step-detail h6 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--a-muted-fg);
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.field-row .input {
+  border: 1px solid var(--a-input);
+  border-radius: 6px;
+  padding: 3px 7px;
+  background: var(--a-bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sample {
+  width: 100%;
+  border-collapse: collapse;
+  font: 11px/1.4 var(--mono);
+}
+.sample th,
+.sample td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--a-border);
+  white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sample th {
+  color: var(--a-muted-fg);
+  font-weight: 600;
+}
+.sample th em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--a-primary);
+  margin-left: 4px;
+}
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.task-actions .note {
+  flex: 1;
+  font-size: 12px;
+  color: var(--a-muted-fg);
+}
+.result {
+  border: 1px solid var(--a-border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: var(--a-muted);
+}
+.result[hidden] {
+  display: none;
+}
+.result p {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+.toast {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 280px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--a-bg);
+  border: 1px solid var(--a-border);
+  box-shadow: 0 10px 28px rgba(15, 18, 34, 0.2);
+  font-size: 12px;
+}
+.toast[hidden] {
+  display: none;
+}
+.toast .ico {
+  color: var(--a-success);
+  margin-top: 1px;
+}
+.toast b {
+  display: block;
+}
+
+/* ---- MCP: an agent in a terminal, using GrepDash's server --------------- */
+
+.term {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #0f1318;
+  color: #d9dee7;
+  font: 12px/1.6 var(--mono);
+  padding: 14px 16px;
+}
+.term p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.term .dim {
+  color: #8a93a3;
+}
+.term .you {
+  color: #ffffff;
+  margin-top: 10px;
+}
+.term .you::before {
+  content: "> ";
+  color: #6fd6b9;
+}
+.term .call {
+  color: #b8a6ff;
+  margin-top: 8px;
+}
+.term .call::before {
+  content: "● ";
+  color: #6fd6b9;
+}
+.term .out {
+  color: #aeb6c4;
+  padding-left: 1.5em;
+  border-left: 1px solid #2a313b;
+  margin-left: 0.3em;
+}
+.term .say {
+  margin-top: 8px;
+}
+.term .refused {
+  color: #ffb4a8;
+}
+.term .ok {
+  color: #7fe0c4;
+}
+.term-line[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .term-line.show {
+    animation: appear 0.25s ease-out;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #151a21;
+  border-top: 1px solid #232a33;
+  color: #8a93a3;
+  font-size: 12px;
+}
+.term-bar .spacer {
+  flex: 1;
+}
+.term-bar .btn {
+  background: transparent;
+  border-color: #39414d;
+  color: #d9dee7;
+}
+
+/* Only one demo at a time. */
+.app [data-pane][hidden] {
+  display: none;
+}
+
+/* ---- Narrow screens: the app's compact layout --------------------------- */
+
+@media (max-width: 900px) {
+  .app-body {
+    grid-template-columns: 52px minmax(0, 1fr);
+    height: 560px;
+  }
+  .app-side .logo span,
+  .app-side .item span,
+  .app-side h4 {
+    display: none;
+  }
+  .app-side .logo {
+    padding: 2px 7px 12px;
+  }
+  .app-side .item {
+    justify-content: center;
+    padding: 8px 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .dash {
+    grid-template-columns: 1fr;
+    grid-template-rows: 170px minmax(0, 1fr);
+  }
+  .editor {
+    border-right: 0;
+    border-bottom: 1px solid var(--a-border);
+  }
+  .panel.w6,
+  .panel.w8 {
+    grid-column: span 12;
+  }
+  .panel.w12,
+  .panel.w18 {
+    grid-column: span 24;
+  }
+  .chip.conn,
+  .app-bar .hide-narrow {
+    display: none;
+  }
+  .steps-row {
+    flex-direction: column;
+  }
+  .link {
+    width: 2px;
+    height: 10px;
+    align-self: flex-start;
+    margin-left: 18px;
+  }
+  .step-detail {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-side {
+    display: none;
+  }
+  .app-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Panes fill the window below the top bar. */
+.app-main > [data-pane] {
+  flex: 1;
+}
+.editor {
+  white-space: pre;
+}
+
+/* The MCP demo is a terminal, not part of the app: the window drops the
+ * sidebar and top bar and becomes a plain terminal window. */
+.app[data-showing="mcp"] .app-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.app[data-showing="mcp"] .app-side,
+.app[data-showing="mcp"] .app-top {
+  display: none;
+}
+.app[data-showing="mcp"] .app-chrome {
+  background: #151a21;
+  border-bottom-color: #232a33;
+}

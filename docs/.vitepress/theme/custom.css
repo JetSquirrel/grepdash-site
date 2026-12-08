@@ -1,0 +1,40 @@
+/* GrepDash docs: the product page's pine and mint, on VitePress's default
+ * theme. Brand text stays dark enough for AA on white; the mint is for
+ * buttons and fills, where dark text sits on it. */
+:root {
+  --vp-c-brand-1: #1d6b55;
+  --vp-c-brand-2: #237d63;
+  --vp-c-brand-3: #2a8c70;
+  --vp-c-brand-soft: rgba(111, 214, 185, 0.18);
+  --vp-button-brand-text: #12261e;
+  --vp-button-brand-bg: #6fd6b9;
+  --vp-button-brand-hover-text: #12261e;
+  --vp-button-brand-hover-bg: #8ae0c8;
+  --vp-button-brand-active-text: #12261e;
+  --vp-button-brand-active-bg: #5cc7a9;
+}
+
+.dark {
+  --vp-c-brand-1: #7fe0c4;
+  --vp-c-brand-2: #6fd6b9;
+  --vp-c-brand-3: #58c3a5;
+  --vp-c-brand-soft: rgba(111, 214, 185, 0.16);
+}
+
+.VPHero .image-src {
+  max-width: 200px;
+  max-height: 200px;
+}
+
+/* The language label on a code block is text too: keep it above AA. */
+.vp-doc div[class*='language-'] > span.lang {
+  color: #5c5c5c;
+}
+.dark .vp-doc div[class*='language-'] > span.lang {
+  color: #a8a8a8;
+}
+
+/* Notes that say what a feature does not do yet read as plain asides. */
+.vp-doc .custom-block.info {
+  border-left: 3px solid var(--vp-c-brand-1);
+}

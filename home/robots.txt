@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# /grepdash-site/llms.txt summarises GrepDash and its docs (https://llmstxt.org);
+# every page is also served as Markdown.
+
+Sitemap: https://jetsquirrel.github.io/grepdash-site/sitemap.xml
+Sitemap: https://jetsquirrel.github.io/grepdash-site/docs/sitemap.xml

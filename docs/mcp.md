@@ -1,0 +1,169 @@
+---
+title: "GrepDash MCP server for GreptimeDB"
+description: "Run GrepDash's MCP server with Bun: add it to Claude Code or a JSON config, its tools, resources and prompts, read-only safety, every flag, and drafts."
+---
+
+# MCP server
+
+GrepDash's MCP server gives MCP clients, such as Claude Code, Claude Desktop and editors, access to GreptimeDB. It talks to the same HTTP API as the app and reuses the app's code for dashboards and tasks: an assistant can query tables, check a dashboard's HCL, import a Grafana dashboard and prepare task drafts. It is modelled on [greptimedb-mcp-server](https://github.com/GreptimeTeam/greptimedb-mcp-server).
+
+The server is **read-only unless you start it with `--allow-write true`**.
+
+## Install {#install}
+
+The server ships in the source repository, not in the desktop download. You need a clone and [Bun](https://bun.sh); it has no other dependencies.
+
+```sh
+git clone https://github.com/JetSquirrel/GrepDash
+cd GrepDash
+bun mcp/server.ts --help
+```
+
+`--help` prints every option.
+
+## Add it to a client {#clients}
+
+### Claude Code
+
+```sh
+claude mcp add grepdash -- bun /path/to/GrepDash/mcp/server.ts --url http://localhost:4000 --database public
+```
+
+Use the absolute path of your clone.
+
+### A client with JSON configuration
+
+```json
+{
+  "mcpServers": {
+    "grepdash": {
+      "command": "bun",
+      "args": ["/path/to/GrepDash/mcp/server.ts"],
+      "env": { "GREPTIMEDB_URL": "http://localhost:4000", "GREPTIMEDB_DATABASE": "public" }
+    }
+  }
+}
+```
+
+Every flag has an environment variable; see [Options](#options).
+
+### Over HTTP
+
+By default the server speaks MCP over stdio. With `--transport http` it serves stateless Streamable HTTP at `http://127.0.0.1:8080/mcp`:
+
+```sh
+bun mcp/server.ts --transport http --listen-port 8080
+```
+
+## Tools {#tools}
+
+| Group | Tools |
+| --- | --- |
+| Query | `execute_sql` (CSV, JSON or Markdown, with a row limit), `execute_tql` (PromQL over a time range, with times such as `now-1h`), `query_range` (`ALIGN … BY … FILL` range queries), `describe_table` (semantic types, DDL, latest rows), `explain_query` (SQL or TQL, optionally with analyze), `health_check` |
+| Pipelines | `list_pipelines`, `dryrun_pipeline`, `create_pipeline`\*, `delete_pipeline`\* |
+| Dashboards | `validate_dashboard` (GrepDash HCL, problems by line), `import_grafana_dashboard` (Grafana JSON to HCL) |
+| Task drafts | `list_task_templates`, `create_draft`, `get_draft`, `list_drafts`, `update_draft` (set, insert, move or remove steps at a revision), `preview_draft` (writes nothing), `apply_draft`\* |
+
+Tools marked \* change server state and are refused unless the server runs with `--allow-write true`. In read-only mode their descriptions say so.
+
+Query tools return at most 1000 rows by default; `limit` takes 1 to 10,000.
+
+## Resources and prompts {#resources}
+
+| Resource | Content |
+| --- | --- |
+| `greptime://{table}/data` | Up to 100 latest rows of a table, as CSV |
+| `greptime://{table}/schema` | A table's columns and semantic types |
+| `grepdash://tasks` | Task templates and module definitions |
+| `grepdash://drafts/{id}` | A task draft |
+
+| Prompt | Use |
+| --- | --- |
+| `explore_database` | Survey what a GreptimeDB holds: metrics, logs, traces and how they connect |
+| `investigate_logs` | Find what explains a symptom in a logs table, and follow it to traces |
+| `build_dashboard` | Write a GrepDash dashboard for a goal from the tables that exist, and check it |
+| `import_logs` | Turn a sample of JSON log records into a table through an import draft |
+| `dashboard_format` | The [dashboard HCL format](/dashboards), for reference |
+
+## Safety {#safety}
+
+### The read-only gate {#read-only}
+
+A read-only server runs only `SELECT`, `WITH`, `SHOW`, `DESC`, `EXPLAIN`, `TQL` and `VALUES` statements.
+
+- It checks every statement of a multi-statement query.
+- It refuses `INTO`, `INSERT`, `UPDATE`, `DELETE` and `MERGE` anywhere in a statement.
+- It refuses GreptimeDB administration functions such as `flush_table(…)`, `compact_table(…)` and `migrate_region(…)`.
+- It reads each query four ways: with and without backslash escapes, and with and without nested comments. The query must pass every reading, so a quote or comment that GreptimeDB reads differently can't hide a statement.
+
+A refused query returns a message such as:
+
+```text
+Dangerous operation blocked: Forbidden `INSERT` operation. This server is read-only; start it with --allow-write true to change data.
+```
+
+### Masking {#masking}
+
+Values in columns with sensitive-looking names show as `******`. The built-in patterns include `password`, `secret`, `token`, `api_key`, `access_key`, `private_key`, `credential`, `auth`, `credit_card`, `card_number`, `cvv`, `pin`, `iban`, `ssn` and `passport`.
+
+Patterns of five or more letters match anywhere in a column name, ignoring separators, so `x-api-key` and `userApiKey` are masked. Shorter patterns must match a whole word, so `user_pin` is masked but `shipping` and `author` are not.
+
+Add patterns with `--mask-patterns`, or turn masking off with `--mask-enabled false`.
+
+### Limits {#limits}
+
+Results are cut to the row limit and to `--max-result-bytes`, 1 MiB by default. The result says what was cut.
+
+### Audit log {#audit}
+
+Each tool call is logged to stderr, as one `[AUDIT]` line with the tool, its arguments (long values shortened), whether it succeeded and how long it took. Turn this off with `--audit-enabled false`.
+
+### HTTP transport {#http}
+
+The HTTP transport listens on `127.0.0.1` by default. Requests from a browser page are refused with `403 Origin not allowed` unless their `Origin` is in `--allowed-origins`. Requests without an `Origin` header, as command-line clients send them, are accepted.
+
+## Options {#options}
+
+Each flag can be written `--flag value` or `--flag=value`, and falls back to its environment variable. Booleans take `true`, `false`, `1`, `0`, `yes`, `no`, `on` or `off`.
+
+| Flag | Environment variable | Default | Meaning |
+| --- | --- | --- | --- |
+| `--url` | `GREPTIMEDB_URL` | `http://localhost:4000` | GreptimeDB's HTTP API. Must start with `http://` or `https://` |
+| `--database` | `GREPTIMEDB_DATABASE` | `public` | The database |
+| `--user` | `GREPTIMEDB_USER` | none | Basic auth user |
+| `--password` | `GREPTIMEDB_PASSWORD` | none | Basic auth password |
+| `--timezone` | `GREPTIMEDB_TIMEZONE` | `+00:00` | Session time zone, such as `+08:00` or `Asia/Shanghai` |
+| `--allow-write` | `GREPTIMEDB_ALLOW_WRITE` | `false` | Run writing SQL and the create, delete and apply tools |
+| `--mask-enabled` | `GREPTIMEDB_MASK_ENABLED` | `true` | Mask sensitive columns |
+| `--mask-patterns` | `GREPTIMEDB_MASK_PATTERNS` | none | Extra sensitive column patterns, comma-separated |
+| `--max-result-bytes` | `GREPTIMEDB_MAX_RESULT_BYTES` | `1048576` | Largest tool result, at least 1024 |
+| `--audit-enabled` | `GREPTIMEDB_AUDIT_ENABLED` | `true` | Log each tool call to stderr |
+| `--transport` | `GREPTIMEDB_TRANSPORT` | `stdio` | `stdio` or `http` |
+| `--listen-host` | `GREPTIMEDB_LISTEN_HOST` | `127.0.0.1` | HTTP transport address |
+| `--listen-port` | `GREPTIMEDB_LISTEN_PORT` | `8080` | HTTP transport port |
+| `--allowed-origins` | `GREPTIMEDB_ALLOWED_ORIGINS` | none | Browser origins allowed on the HTTP transport, comma-separated |
+| `--drafts-dir` | `GREPDASH_DRAFTS_DIR` | `~/.grepdash/drafts` | Where task drafts are kept |
+| `--help` | | | Print the options |
+
+Without `--url` or `GREPTIMEDB_URL`, the URL can be built from parts: when `GREPTIMEDB_HOST` is set, the server uses `GREPTIMEDB_HTTP_PROTOCOL` (default `http`), `GREPTIMEDB_HOST` and `GREPTIMEDB_HTTP_PORT` (default `4000`).
+
+## Drafts {#drafts}
+
+The task tools work on drafts of the app's [task templates](/tasks): `import-logs`, `aggregate`, `browse`, `anomalies`, `search-logs` and `retention`. A draft uses the same JSON format and step rules as the **Start a task** page.
+
+Drafts are files in `~/.grepdash/drafts`, one JSON file per draft; set another folder with `--drafts-dir`. The GrepDash app does not open these files yet.
+
+The flow an assistant follows:
+
+1. `create_draft` from a template. For `import-logs`, pass the records as `sample`; fields, types and the timestamp are inferred.
+2. `update_draft` with the revision it read: set settings, insert, move or remove steps. A save from an older revision is refused, so an assistant never overwrites edits it hasn't seen. The step rules of the app apply: a step can't move before a field it needs.
+3. `preview_draft` runs the draft without writing: the pipeline dry run for an import, the bounded preview for an aggregation, the query for browse, anomalies and search, and the current TTL and the `ALTER` statement for retention.
+4. `apply_draft`, with the revision it previewed and `--allow-write true`, carries out an import (saves the pipeline when it changed and writes the records, once) or creates an aggregation's Flow.
+
+Browse, anomalies and search-logs drafts have nothing to apply. A retention change deletes data, so `apply_draft` refuses it and returns the statement: retention is applied only in the app, where you confirm the deletion.
+
+A malformed timestamp in an import's sample is reported with its record and field.
+
+## Tests {#tests}
+
+In the repository, `bun test mcp` runs the server's tests against a stubbed GreptimeDB.

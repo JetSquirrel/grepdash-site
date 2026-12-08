@@ -1,0 +1,755 @@
+/* GrepDash — the product page.
+ *
+ * One bold thing: the mint band from the app icon, holding the app itself,
+ * drawn in HTML. Everything below it is quiet: white paper, pine ink, thin
+ * rules, no cards. System fonts only; the page fetches nothing from anyone
+ * else. Inside the drawn window the app keeps its own purple theme, because
+ * that is what the app looks like. */
+
+:root {
+  --mint: #6fd6b9;
+  --mint-deep: #4cbf9e;
+  --pine: #173229;
+  --pine-soft: #2b4d41;
+  --paper: #ffffff;
+  --mist: #f2f7f5;
+  --muted: #53665e;
+  --rule: #dbe6e1;
+  --link: #19654f;
+  --code-bg: #f2f7f5;
+  --cream: #f7f1e4;
+
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
+
+  --measure: 36rem;
+  --page: 74rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0e1714;
+    --mist: #13201b;
+    --pine: #e2eee9;
+    --pine-soft: #b9cec5;
+    --muted: #9db3aa;
+    --rule: #22342d;
+    --link: #7fe0c4;
+    --code-bg: #15241f;
+    --cream: #1d2a22;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--pine);
+  font: 400 1.0625rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+
+p code,
+li code,
+dd code {
+  background: var(--code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, var(--page));
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  background: var(--pine);
+  color: var(--paper);
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  z-index: 10;
+}
+.skip:focus {
+  top: 1rem;
+}
+
+/* ---- The mint band ------------------------------------------------------ */
+
+.hero {
+  background: var(--mint);
+  color: #12261e;
+  padding-bottom: 3.5rem;
+  --link: #0d4636;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.brand img {
+  width: 32px;
+  height: 32px;
+}
+
+.topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  font-size: 0.9375rem;
+}
+.topbar nav a {
+  color: inherit;
+  text-decoration: none;
+}
+.topbar nav a:hover {
+  text-decoration: underline;
+}
+
+.hero-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.75rem 3rem;
+  align-items: end;
+  padding-top: 2.25rem;
+  padding-bottom: 2.5rem;
+}
+
+.hero h1 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: 800 clamp(2.5rem, 6vw, 4.9rem) / 0.98 var(--display);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.hero h1 .line {
+  display: block;
+}
+/* The icon's wave, drawn once under the headline. */
+.hero h1 .wave {
+  display: block;
+  width: min(100%, 12rem);
+  height: auto;
+  margin-top: 0.6rem;
+  overflow: visible;
+}
+.wave path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 9;
+}
+.wave .ink {
+  stroke: #173229;
+}
+.wave .foam {
+  stroke: var(--cream);
+  stroke-width: 8;
+}
+@media (prefers-color-scheme: dark) {
+  .wave .foam {
+    stroke: #f7f1e4;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wave .ink {
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+    animation: draw 1.1s 0.15s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+  .wave .foam {
+    stroke-dasharray: 90;
+    stroke-dashoffset: 90;
+    animation: draw 0.5s 1.05s ease-out forwards;
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.lede {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.25rem;
+  border-radius: 10px;
+  background: #173229;
+  color: #f2fbf7;
+  font-weight: 650;
+  font-size: 1rem;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+.button:hover {
+  background: #22473a;
+}
+.button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.get-note {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.get-note a {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* ---- The drawn app ------------------------------------------------------ */
+
+.demo {
+  position: relative;
+}
+
+.demo-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+.demo-tabs button {
+  font: 600 0.9375rem/1 var(--sans);
+  color: #12261e;
+  background: transparent;
+  border: 1.5px solid rgba(18, 38, 30, 0.28);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+}
+.demo-tabs button[aria-selected="true"] {
+  background: #173229;
+  border-color: #173229;
+  color: #f2fbf7;
+}
+.demo-tabs button:hover:not([aria-selected="true"]) {
+  border-color: #173229;
+}
+
+.demo-caption {
+  margin: 0.9rem 0 0;
+  font-size: 0.9375rem;
+  max-width: 44rem;
+}
+
+/* ---- Below the band ----------------------------------------------------- */
+
+main section {
+  padding-block: 4.5rem;
+  border-top: 1px solid var(--rule);
+}
+main section:first-child {
+  border-top: 0;
+}
+main section.tint {
+  background: var(--mist);
+}
+
+.section-head {
+  max-width: var(--measure);
+  margin-bottom: 2.25rem;
+}
+h2 {
+  margin: 0 0 0.75rem;
+  font: 750 clamp(1.75rem, 3.2vw, 2.375rem) / 1.12 var(--display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.section-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+/* Three signals, split by rules rather than boxed. */
+.signals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.signal {
+  padding: 0 2rem;
+  border-left: 1px solid var(--rule);
+}
+.signal:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.signal:last-child {
+  padding-right: 0;
+}
+.signal p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+.signal figure {
+  margin: 0 0 1.25rem;
+  height: 7.5rem;
+  display: grid;
+  align-items: center;
+}
+.signal figure svg {
+  width: 100%;
+  height: 100%;
+}
+.mini-logs {
+  font: 0.75rem/1.75 var(--mono);
+  color: var(--pine-soft);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mini-logs span {
+  display: inline-block;
+  width: 3.2rem;
+  font-weight: 700;
+}
+.mini-logs .lv-error {
+  color: #c8372d;
+}
+.mini-logs .lv-warn {
+  color: #b06d00;
+}
+.mini-logs .lv-info {
+  color: var(--link);
+}
+
+/* Prose beside code. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 3rem;
+  align-items: start;
+}
+.split > div > p:first-child {
+  margin-top: 0;
+}
+
+pre.code {
+  margin: 0;
+  padding: 1.25rem 1.4rem;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--pine);
+}
+.code .k {
+  color: #7a3fb0;
+}
+.code .s {
+  color: #1f7a4d;
+}
+.code .c {
+  color: #67776f;
+}
+.code .n {
+  color: #a44c00;
+}
+@media (prefers-color-scheme: dark) {
+  .code .k {
+    color: #c9a6f5;
+  }
+  .code .s {
+    color: #8fd9a8;
+  }
+  .code .c {
+    color: #8ea39a;
+  }
+  .code .n {
+    color: #f0b070;
+  }
+}
+
+dl.facts {
+  margin: 0;
+}
+dl.facts dt {
+  font-weight: 700;
+  margin-top: 1.1rem;
+}
+dl.facts dt:first-child {
+  margin-top: 0;
+}
+dl.facts dd {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+}
+
+.more {
+  display: inline-block;
+  margin-top: 1.5rem;
+  font-weight: 600;
+}
+
+/* The one real sequence on the page: preview, then write. */
+ol.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+ol.steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 2.75rem 1.5rem 0 0;
+}
+ol.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mint);
+  color: #12261e;
+  font-weight: 800;
+  font-size: 0.9375rem;
+}
+ol.steps li::after {
+  content: "";
+  position: absolute;
+  top: 0.95rem;
+  left: 2.4rem;
+  right: 0.5rem;
+  height: 2px;
+  background: var(--rule);
+}
+ol.steps li:last-child::after {
+  display: none;
+}
+ol.steps p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.templates {
+  margin: 2.75rem 0 0;
+  padding: 1.5rem 0 0;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
+  list-style: none;
+}
+.templates li {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.templates b {
+  display: block;
+  color: var(--pine);
+  font-size: 1rem;
+}
+
+.tools {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+.tools li {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+}
+.tools b {
+  color: var(--pine);
+  margin-right: 0.35rem;
+}
+
+/* FAQ: visible answers, the same text the FAQPage JSON-LD carries. */
+.faq {
+  max-width: 48rem;
+}
+.faq details {
+  border-top: 1px solid var(--rule);
+}
+.faq details:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.faq summary {
+  cursor: pointer;
+  padding: 1.1rem 2rem 1.1rem 0;
+  font-weight: 650;
+  font-size: 1.0625rem;
+  list-style: none;
+  position: relative;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "+";
+  position: absolute;
+  right: 0.25rem;
+  top: 0.95rem;
+  font-size: 1.375rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.faq details[open] summary::after {
+  content: "−";
+}
+.faq details p {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  max-width: var(--measure);
+}
+
+.closing {
+  background: var(--mint);
+  color: #12261e;
+  --link: #0d4636;
+}
+main section.closing {
+  border-top: 0;
+}
+.closing .section-head p {
+  color: #12261e;
+}
+.closing .get {
+  margin-top: 0;
+}
+
+footer {
+  padding-block: 2.5rem 3rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+footer p {
+  margin: 0;
+  max-width: 40rem;
+}
+footer nav {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+/* The language menu in the top bar. */
+.lang-switch {
+  position: relative;
+}
+.lang-switch summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.lang-switch summary::-webkit-details-marker {
+  display: none;
+}
+.lang-switch .i {
+  width: 18px;
+  height: 18px;
+}
+.lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  min-width: 9rem;
+  padding: 0.4rem;
+  background: var(--paper);
+  color: var(--pine);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(10, 30, 22, 0.16);
+  z-index: 5;
+}
+.lang-menu a,
+.lang-menu span {
+  display: block;
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.lang-menu span {
+  font-weight: 700;
+}
+.lang-menu a:hover {
+  background: var(--mist);
+}
+
+/* The error page. */
+.error-page {
+  padding-block: 5rem 6rem;
+  max-width: var(--measure);
+}
+.error-page h1 {
+  font: 800 clamp(2.25rem, 5vw, 3.5rem) / 1 var(--display);
+  letter-spacing: -0.035em;
+  margin: 0 0 1rem;
+}
+
+/* ---- Narrow screens ----------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .hero-copy,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .signals {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  .signal,
+  .signal:first-child,
+  .signal:last-child {
+    padding: 0;
+    border-left: 0;
+  }
+  ol.steps {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 0;
+  }
+  ol.steps li:nth-child(2)::after {
+    display: none;
+  }
+  .templates {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 1rem;
+  }
+  .topbar nav {
+    gap: 0.9rem;
+  }
+  .topbar nav .wide {
+    display: none;
+  }
+  main section {
+    padding-block: 3.25rem;
+  }
+  ol.steps,
+  .templates {
+    grid-template-columns: 1fr;
+  }
+  ol.steps li::after {
+    display: none;
+  }
+}
+
+/* In the band, the download sits under the lede's column edge. */
+.hero-copy .get {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: 24rem;
+}
+
+/* Chinese headings: CJK glyphs are already set tight; negative tracking
+ * makes them and their full-width punctuation collide. */
+:lang(zh) .hero h1 {
+  letter-spacing: 0;
+  line-height: 1.1;
+  font-weight: 750;
+}
+:lang(zh) h2 {
+  letter-spacing: 0;
+}

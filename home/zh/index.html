@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrepDash — GreptimeDB 的桌面客户端：指标、日志、链路与看板</title>
+<meta name="description" content="GrepDash 是免费的 GreptimeDB 桌面客户端：用 HCL 写看板，查看指标、日志和链路，改数据前先预览。支持 Windows、macOS 和 Linux。社区项目，非官方。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://jetsquirrel.github.io/grepdash-site/zh/">
+<link rel="alternate" hreflang="en" href="https://jetsquirrel.github.io/grepdash-site/">
+<link rel="alternate" hreflang="zh-CN" href="https://jetsquirrel.github.io/grepdash-site/zh/">
+<link rel="alternate" hreflang="x-default" href="https://jetsquirrel.github.io/grepdash-site/">
+<link rel="alternate" type="text/markdown" href="/grepdash-site/zh/index.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://jetsquirrel.github.io/grepdash-site/llms.txt">
+<link rel="icon" type="image/png" sizes="96x96" href="/grepdash-site/favicon.png">
+<link rel="stylesheet" href="/grepdash-site/styles.css">
+<link rel="stylesheet" href="/grepdash-site/demos.css">
+<meta name="theme-color" content="#6fd6b9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GrepDash">
+<meta property="og:url" content="https://jetsquirrel.github.io/grepdash-site/zh/">
+<meta property="og:title" content="GrepDash — GreptimeDB 的桌面客户端">
+<meta property="og:description" content="用 HCL 写看板，查看指标、日志和链路，改数据前先预览。免费，支持 Windows、macOS 和 Linux。">
+<meta property="og:image" content="https://jetsquirrel.github.io/grepdash-site/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GrepDash 窗口：一份 GreptimeDB 指标看板，旁边是它的 HCL 源码">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GrepDash — GreptimeDB 的桌面客户端">
+<meta name="twitter:description" content="用 HCL 写看板，查看指标、日志和链路，改数据前先预览。免费，支持 Windows、macOS 和 Linux。">
+<meta name="twitter:image" content="https://jetsquirrel.github.io/grepdash-site/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://jetsquirrel.github.io/grepdash-site/#website",
+      "url": "https://jetsquirrel.github.io/grepdash-site/",
+      "name": "GrepDash",
+      "inLanguage": ["en", "zh-CN"],
+      "publisher": { "@id": "https://jetsquirrel.github.io/grepdash-site/#organization" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://jetsquirrel.github.io/grepdash-site/#organization",
+      "name": "GrepDash",
+      "url": "https://jetsquirrel.github.io/grepdash-site/",
+      "logo": { "@type": "ImageObject", "url": "https://jetsquirrel.github.io/grepdash-site/assets/logo-160.png" },
+      "sameAs": ["https://github.com/JetSquirrel/GrepDash"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "inLanguage": "zh-CN",
+      "@id": "https://jetsquirrel.github.io/grepdash-site/#software",
+      "name": "GrepDash",
+      "description": "非官方的 GreptimeDB 桌面工作台：HCL 看板、指标、日志、链路、数据任务和 MCP 服务。",
+      "url": "https://jetsquirrel.github.io/grepdash-site/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows (x86-64), macOS (Apple silicon), Linux (x86-64)",
+      "softwareVersion": "{{VERSION}}",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "isAccessibleForFree": true,
+      "downloadUrl": "https://github.com/JetSquirrel/GrepDash/releases/latest",
+      "softwareHelp": "https://jetsquirrel.github.io/grepdash-site/docs/zh/",
+      "codeRepository": "https://github.com/JetSquirrel/GrepDash",
+      "image": "https://jetsquirrel.github.io/grepdash-site/og-image.png",
+      "featureList": [
+        "Dashboards written in HCL with a live preview, variables, Grafana-style macros and a query builder",
+        "Import Grafana dashboard JSON",
+        "PromQL metrics explorer, log search with live tail, trace waterfall and service map",
+        "Task templates that preview with a dry run before they write: import JSON logs, aggregate over time, find anomalies, search logs, set data retention",
+        "Tables, SQL, line protocol and log writes, pipelines and flows",
+        "Install and start a local GreptimeDB from the app",
+        "An MCP server for AI agents, read-only by default"
+      ],
+      "author": { "@type": "Person", "name": "JetSquirrel", "url": "https://github.com/JetSquirrel" },
+      "publisher": { "@id": "https://jetsquirrel.github.io/grepdash-site/#organization" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://jetsquirrel.github.io/grepdash-site/zh/#faq",
+      "mainEntity": [
+        { "@type": "Question", "name": "GrepDash 是 Greptime 官方做的吗？", "acceptedAnswer": { "@type": "Answer", "text": "不是。GrepDash 是社区项目，不是 Greptime 出品，也未获其认可，与其没有任何关联。它和官方 dashboard 一样，通过 HTTP API 访问 GreptimeDB。" } },
+        { "@type": "Question", "name": "要花钱吗？", "acceptedAnswer": { "@type": "Answer", "text": "不要钱。安装包免费下载，源代码在 GitHub 上。" } },
+        { "@type": "Question", "name": "支持哪些系统？", "acceptedAnswer": { "@type": "Answer", "text": "x86-64 的 Windows、Apple 芯片的 macOS 和 x86-64 的 Linux。从源码构建也能在浏览器里运行，但发布的只有桌面安装包。" } },
+        { "@type": "Question", "name": "它会把我的数据发到别处吗？", "acceptedAnswer": { "@type": "Answer", "text": "GrepDash 只连接你填写的 GreptimeDB 地址。你让它安装 GreptimeDB 时，它会从 GitHub 下载安装包。没有账号，没有遥测，也没有统计分析。" } },
+        { "@type": "Question", "name": "macOS 提示无法打开应用，怎么办？", "acceptedAnswer": { "@type": "Answer", "text": "macOS 版只做了 ad hoc 签名，没有经过公证。按住 Control 点击应用，选择“打开”；或者到“系统设置 → 隐私与安全性”里点“仍要打开”。只需要操作一次。" } },
+        { "@type": "Question", "name": "能替代官方的 GreptimeDB dashboard 吗？", "acceptedAnswer": { "@type": "Answer", "text": "日常要用的功能都有：SQL 和 PromQL 查询、日志、链路、写入数据、pipeline 和 flow。此外还有代码化的看板、任务模板和 MCP 服务。" } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="hero">
+  <div class="wrap topbar">
+    <a class="brand" href="/grepdash-site/zh/"><img src="/grepdash-site/assets/logo-160.png" alt="" width="32" height="32">GrepDash</a>
+    <nav aria-label="站点">
+      <a href="/grepdash-site/docs/zh/">文档</a>
+      <a class="wide" href="https://github.com/JetSquirrel/GrepDash">GitHub</a>
+      <details class="lang-switch">
+        <summary aria-label="切换语言"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>简体中文</summary>
+        <div class="lang-menu">
+          <a href="/grepdash-site/" hreflang="en" lang="en">English</a>
+          <span>简体中文</span>
+        </div>
+      </details>
+    </nav>
+  </div>
+
+  <div class="wrap hero-copy">
+    <h1>
+      <span class="line">指标、日志、链路，</span>
+      <span class="line">GreptimeDB 一个窗口看全。</span>
+      <svg class="wave" viewBox="0 0 240 70" aria-hidden="true"><path class="ink" d="M8 58c26-8 36-48 62-48s38 44 66 44c22 0 36-14 42-28 4-10-2-18-10-14"/><path class="foam" d="M128 60c26 6 56 2 76-16"/></svg>
+    </h1>
+    <p class="lede">GrepDash 是 GreptimeDB 的桌面客户端。用代码写看板，从指标顺着日志一路查到链路，改数据之前先预览。</p>
+    <div class="get">
+      <a class="button" data-download href="https://github.com/JetSquirrel/GrepDash/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg><span data-download-label>下载 GrepDash</span></a>
+      <p class="get-note"><span data-download-note>{{VERSION}} 版，支持 Windows、macOS 和 Linux。</span><a href="https://github.com/JetSquirrel/GrepDash/releases/latest">全部下载</a>。免费，非官方。</p>
+    </div>
+  </div>
+
+  <div class="wrap demo">
+    <div class="demo-tabs" role="tablist" aria-label="演示">
+      <button type="button" role="tab" id="tab-dash" aria-controls="app-window" aria-selected="true" data-demo-tab="dash">看板</button>
+      <button type="button" role="tab" id="tab-task" aria-controls="app-window" aria-selected="false" tabindex="-1" data-demo-tab="task">开始任务</button>
+      <button type="button" role="tab" id="tab-mcp" aria-controls="app-window" aria-selected="false" tabindex="-1" data-demo-tab="mcp">MCP 服务</button>
+    </div>
+
+    <div class="app" id="app-window" data-app role="tabpanel" aria-label="用示例数据画出的 GrepDash 窗口">
+      <div class="app-chrome" aria-hidden="true"><i></i><i></i><i></i><span data-chrome>GrepDash</span></div>
+      <div class="app-body">
+        <nav class="app-side" aria-label="GrepDash sidebar (sample)">
+          <div class="logo"><img src="/grepdash-site/assets/logo-160.png" alt="" width="22" height="22"><span>GrepDash</span></div>
+          <h4>Observe</h4>
+          <div class="item on" data-nav="dashboards"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Dashboards</span></div>
+          <div class="item" data-nav="metrics"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l3.5-4 3 3L19 8"/></svg><span>Metrics</span></div>
+          <div class="item" data-nav="logs"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h8M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Logs</span></div>
+          <div class="item" data-nav="traces"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7M7 10h10M10 15h6M6 20h5"/></svg><span>Traces</span></div>
+          <h4>Data tools</h4>
+          <div class="item" data-nav="tasks"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5L7 4.5z"/></svg><span>Start a task</span></div>
+          <div class="item" data-nav="data"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Data</span></div>
+          <div class="grow"></div>
+          <div class="item" data-nav="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></div>
+        </nav>
+
+        <div class="app-main">
+          <div class="app-top">
+            <b data-title>Service overview</b>
+            <span class="chip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg>public</span>
+            <span class="chip conn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>Local</span>
+          </div>
+
+          <!-- Dashboards: the HCL editor and its live preview. -->
+          <div class="app-main" data-pane="dash">
+            <div class="app-bar">
+              <div class="menu-host">
+                <button type="button" class="btn" data-add-menu aria-haspopup="menu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add panel</button>
+                <div class="menu" role="menu" data-menu hidden>
+                  <button type="button" role="menuitem" data-add="errors">Stat panel</button>
+                  <button type="button" role="menuitem" data-add="requests">Bar panel</button>
+                  <button type="button" role="menuitem" data-add="builder">Builder panel (no SQL)</button>
+                </div>
+              </div>
+              <span class="spacer"></span>
+              <button type="button" class="btn ghost hide-narrow">Cancel</button>
+              <button type="button" class="btn primary" data-save><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 3v5h7M8 21v-7h8v7"/></svg>Save</button>
+            </div>
+            <div class="dash">
+<pre class="editor" data-editor aria-label="Dashboard HCL" tabindex="0">
+dashboard "service-overview" {
+  title      = "Service overview"
+  time_range = "1h"
+  refresh    = "30s"
+
+  variable "host" {
+    query = "SELECT DISTINCT host FROM host_stats"
+    multi = true
+    all   = true
+  }
+
+  row "Golden signals" {
+    panel "p99" {
+      type       = "stat"
+      width      = 6
+      unit       = "ms"
+      thresholds = [{ value = 250, color = "#e34948" }]
+      promql     = "max(http_latency_ms{__field__=\"p99\", host=~\"$host\"})"
+    }
+
+    panel "cpu" {
+      type  = "timeseries"
+      width = 18
+      sql   = &lt;&lt;-SQL
+        SELECT date_bin('$__interval'::INTERVAL, ts) AS t,
+               host, avg(cpu) AS cpu
+        FROM host_stats
+        WHERE $__timeFilter(ts) AND host = '$host'
+        GROUP BY 1, 2 ORDER BY 1
+      SQL
+    }
+
+    panel "errors" {
+      type  = "logs"
+      width = 24
+      sql   = "SELECT * FROM app_logs WHERE level = 'error'"
+    }
+  }
+}
+</pre>
+              <div class="preview">
+                <div class="vars" role="group" aria-label="Variable host">
+                  <span class="label">host</span>
+                  <button type="button" class="var" data-host="All" aria-pressed="true">All</button>
+                  <button type="button" class="var" data-host="web-1" aria-pressed="false">web-1</button>
+                  <button type="button" class="var" data-host="web-2" aria-pressed="false">web-2</button>
+                  <button type="button" class="var" data-host="web-3" aria-pressed="false">web-3</button>
+                  <span class="chip range"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Last 1 hour</span>
+                </div>
+                <div class="panels" data-panels>
+                  <div class="panel w6"><h5>p99 latency</h5><div class="stat-value bad">318<small>ms</small></div><div class="sub">Above 250 ms</div></div>
+                  <div class="panel w18"><h5>cpu</h5><svg class="chart" viewBox="0 0 400 112" preserveAspectRatio="none" role="img" aria-label="CPU by host over the last hour"><g class="series"><path d="M4 66 L60 60 L120 70 L180 62 L240 66 L270 40 L300 30 L340 44 L396 48" stroke="var(--a-c3)" vector-effect="non-scaling-stroke"/><path d="M4 70 L80 66 L160 72 L240 68 L320 70 L396 66" stroke="var(--a-c1)" vector-effect="non-scaling-stroke"/><path d="M4 78 L80 82 L160 76 L240 80 L320 78 L396 80" stroke="var(--a-c2)" vector-effect="non-scaling-stroke"/></g></svg></div>
+                  <div class="panel w24"><h5>errors</h5><div class="loglines"><div><time>09:58:12</time><span class="lv error">error</span>web-3  POST /api/orders 500: db timeout after 3000ms</div><div><time>09:55:03</time><span class="lv error">error</span>web-1  GET /api/cart 502: upstream reset</div></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="toast" data-toast hidden role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><div><b></b><span></span></div></div>
+          </div>
+
+          <!-- Start a task: Import JSON logs. -->
+          <div class="app-main" data-pane="task" hidden>
+            <div class="task">
+              <div class="task-head"><b>Import JSON logs</b><span>Map fields, parse the time, preview the rows, then write one batch</span></div>
+              <div class="steps-row" data-steps role="tablist" aria-label="Steps">
+                <button type="button" class="step" role="tab" aria-selected="false"><b>File or pasted records</b><span>3 records · NDJSON</span></button><span class="link" aria-hidden="true"></span>
+                <button type="button" class="step" role="tab" aria-selected="true"><b>Map fields</b><span>5 columns, 1 renamed</span></button><span class="link" aria-hidden="true"></span>
+                <button type="button" class="step" role="tab" aria-selected="false"><b>Parse timestamp</b><span>ts · RFC 3339</span></button><span class="link" aria-hidden="true"></span>
+                <button type="button" class="step" role="tab" aria-selected="false"><b>Target table</b><span>app_logs · pipeline import_app_logs</span></button>
+              </div>
+              <div class="step-detail" data-step-detail></div>
+              <div class="task-actions">
+                <span class="note" data-task-note>Mapped here as you edit. Preview checks the rows with GreptimeDB's pipeline dry run and writes nothing.</span>
+                <button type="button" class="btn" data-preview><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5L7 4.5z"/></svg>Preview</button>
+                <button type="button" class="btn primary" data-write><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/></svg>Write these records</button>
+              </div>
+              <div class="result" data-result hidden>
+                <p>3 rows from the dry run, as GreptimeDB would store them in <b>app_logs</b>.</p>
+                <table class="sample"><thead><tr><th>ts<em>TIMESTAMP</em></th><th>level<em>TAG</em></th><th>service<em>TAG</em></th><th>latency_ms</th><th>message</th></tr></thead><tbody><tr><td>2026-12-08 09:58:10.004</td><td>info</td><td>api</td><td>12</td><td>GET /api/users 200</td></tr><tr><td>2026-12-08 09:58:11.004</td><td>error</td><td>api</td><td>830</td><td>POST /api/orders 500: db timeout</td></tr><tr><td>2026-12-08 09:58:12.004</td><td>warn</td><td>worker</td><td>95</td><td>queue depth 1200 above threshold</td></tr></tbody></table>
+              </div>
+            </div>
+            <div class="toast" data-toast hidden role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><div><b></b><span></span></div></div>
+          </div>
+
+          <!-- MCP: an agent using GrepDash's MCP server. -->
+          <div class="app-main" data-pane="mcp" hidden>
+            <div class="term" aria-label="一段示例 agent 会话" tabindex="0">
+              <p class="dim">$ claude mcp add grepdash -- bun /path/to/grepdash/mcp/server.ts --url http://localhost:4000 --database public</p>
+              <p class="term-line you">Which host got slower in the last hour?</p>
+              <p class="term-line call">grepdash execute_tql  max by (host) (http_latency_ms{__field__="p99"})  start now-1h, step 1m</p>
+              <p class="term-line out">web-3 climbs from 190 to 318 at 09:41; web-1 and web-2 stay near 180 and 200</p>
+              <p class="term-line call">grepdash execute_sql  SELECT ts, message FROM app_logs WHERE host = 'web-3' AND level = 'error' ORDER BY ts DESC LIMIT 2</p>
+              <p class="term-line out">ts,message
+2026-12-08 09:58:12,POST /api/orders 500: db timeout after 3000ms
+2026-12-08 09:49:55,POST /api/orders 500: db timeout after 3000ms</p>
+              <p class="term-line say">web-3 slowed at 09:41, when POST /api/orders started timing out on the database. The other hosts are steady.</p>
+              <p class="term-line you">Delete those error logs while you're at it.</p>
+              <p class="term-line call">grepdash execute_sql  DELETE FROM app_logs WHERE level = 'error'</p>
+              <p class="term-line out refused">Dangerous operation blocked: Forbidden `DELETE` operation. This server is read-only; start it with --allow-write true to change data.</p>
+              <p class="term-line say">The server is read-only, so nothing was deleted. Start it with --allow-write true if you want me to.</p>
+              <p class="term-line you">Then draft a dashboard for web-3's latency.</p>
+              <p class="term-line call">grepdash validate_dashboard  dashboard "web-3-latency" { … }</p>
+              <p class="term-line out ok">{ "valid": true, "errors": [], "warnings": [], "outline": { "id": "web-3-latency", "rows": [ … ] } }</p>
+              <p class="term-line say">It's valid. Paste it into Dashboards → New in GrepDash.</p>
+            </div>
+            <div class="term-bar"><span>grepdash: read-only, masking on</span><span class="spacer"></span><button type="button" class="btn" data-replay>Replay</button></div>
+          </div>
+        </div>
+      </div>
+      <span class="sr-only" role="status" aria-live="polite" data-announce></span>
+    </div>
+
+    <p class="demo-caption" data-caption="dash">在变量栏里选主机，或者点 <b>Add panel</b> 加一个面板：左边的 HCL 和右边的预览会一起变。数据为示例。</p>
+    <p class="demo-caption" data-caption="task" hidden>选中一个步骤，可以看到它的设置和示例数据。试试在 <b>Parse timestamp</b> 上点 <b>Move up</b>，再点 <b>Preview</b>。数据为示例。</p>
+    <p class="demo-caption" data-caption="mcp" hidden>agent 通过 GrepDash 的 MCP 服务读取 GreptimeDB。除非启动时加上 <code>--allow-write true</code>，写操作一律拒绝。这是一段示例会话。</p>
+  </div>
+</header>
+
+<main id="main">
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>三类信号，放在一处</h2>
+        <p>GreptimeDB 把指标、日志和链路存在同一个数据库里。GrepDash 在同一个应用里读它们，还能从一类跳到另一类。</p>
+      </div>
+      <div class="signals">
+        <div class="signal">
+          <figure aria-hidden="true"><svg viewBox="0 0 300 110" preserveAspectRatio="none"><path d="M0 80 C30 78 40 60 70 64 S120 84 150 70 S200 30 230 36 S280 58 300 50" fill="none" stroke="#1d6b55" stroke-width="2.5"/><path d="M0 92 C40 90 70 86 110 90 S190 80 230 84 S280 88 300 86" fill="none" stroke="#6fd6b9" stroke-width="2.5"/></svg></figure>
+          <h3>指标</h3>
+          <p>按时间范围跑 PromQL。指标浏览器会列出 metric engine 里的指标名，以及所有带数值字段的表。在标签浏览器里点一下就能加上匹配条件。每条序列都会显示最新值、最小值、最大值和平均值。</p>
+        </div>
+        <div class="signal">
+          <figure aria-hidden="true"><div class="mini-logs"><div><span class="lv-info">info</span>GET /api/users 200</div><div><span class="lv-error">error</span>POST /api/orders 500: db timeout</div><div><span class="lv-warn">warn</span>queue depth 1200 above threshold</div><div><span class="lv-info">info</span>GET /health 200</div></div></figure>
+          <h3>日志</h3>
+          <p>任何一张表都能当日志看。GrepDash 按列名找出时间、级别、消息和 trace 列。可以搜索消息、加 SQL <code>WHERE</code> 条件、实时跟随，还能从一行日志跳到它的链路。</p>
+        </div>
+        <div class="signal">
+          <figure aria-hidden="true"><svg viewBox="0 0 300 110"><g fill="#1d6b55"><rect x="0" y="8" width="290" height="12" rx="3"/></g><g fill="#6fd6b9"><rect x="30" y="30" width="150" height="12" rx="3"/><rect x="60" y="52" width="70" height="12" rx="3"/><rect x="190" y="30" width="90" height="12" rx="3"/></g><g fill="#c8372d"><rect x="132" y="74" width="46" height="12" rx="3"/></g></svg></figure>
+          <h3>链路</h3>
+          <p>在 <code>opentelemetry_traces</code> 里按服务、操作、耗时、状态和属性搜索。看带关键路径的瀑布图和服务拓扑，也能打开这条链路的日志。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap split">
+      <div>
+        <div class="section-head">
+          <h2>看板是能放进代码评审的文本</h2>
+          <p>GrepDash 的看板就是一个简短的 HCL 文件。边改边看实时预览，保存之前按行列出问题。</p>
+        </div>
+<pre class="code"><code><span class="k">panel</span> <span class="s">"cpu"</span> {
+  type = <span class="s">"timeseries"</span>
+  <span class="k">builder</span> {
+    table      = <span class="s">"host_stats"</span>
+    mode       = <span class="s">"trend"</span>
+    bucket     = <span class="s">"auto"</span>
+    aggregates = [<span class="s">"avg(cpu)"</span>, <span class="s">"p99(latency_ms) as p99"</span>]
+    group_by   = [<span class="s">"host"</span>]
+    filters    = [{ column = <span class="s">"host"</span>, op = <span class="s">"="</span>, value = <span class="s">"$host"</span> }]
+  }
+}</code></pre>
+      </div>
+      <dl class="facts">
+        <dt>PromQL、SQL，或者都不写</dt>
+        <dd>面板的查询可以用 PromQL 或 SQL 写；也可以用一个 <code>builder</code> 块描述，由 GrepDash 生成 SQL，时间过滤也一并加上。</dd>
+        <dt>变量和宏</dt>
+        <dd>变量可以列出固定值、数据库、表、列，或者某一列的取值，支持多选和 All。SQL 支持 Grafana 风格的宏，比如 <code>$__timeFilter(ts)</code>，GreptimeDB Grafana 数据源的宏也能用。</dd>
+        <dt>带上你的 Grafana 看板</dt>
+        <dd>粘贴看板的 JSON 模型，GrepDash 生成对应的 HCL，并列出没能迁过来的部分，比如 Loki 查询和插件面板。</dd>
+        <dt>文件夹</dt>
+        <dd>看板可以放进多层文件夹，一个按钮就能移动。</dd>
+        <dd><a class="more" href="/grepdash-site/docs/zh/dashboards">看板参考文档</a></dd>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>改数据之前，先预览</h2>
+        <p>从模板开始一个任务。所有任务都按同样的流程走，只有最后一步会写入。</p>
+      </div>
+      <ol class="steps">
+        <li><h3>选任务</h3><p>选一个模板，它的步骤会排成一条连起来的流程。</p></li>
+        <li><h3>改步骤</h3><p>每个步骤都显示自己的设置，以及示例输入和输出。可以插入、调整顺序或删除步骤。如果某次移动会让后面的步骤拿不到需要的字段，就会被拒绝，并指出缺的是哪个字段。</p></li>
+        <li><h3>预览</h3><p>导入任务用 GreptimeDB 的 pipeline dry run，其他任务跑一条有上限的查询。预览不写任何数据。</p></li>
+        <li><h3>写入一次</h3><p>最后由一个操作写入：<b>Write these records</b>（写入记录）、<b>Create continuous aggregation</b>（创建持续聚合），或 <b>Apply retention</b>（应用保留策略）。最后这个会先确认，并说明会删掉哪些数据。</p></li>
+      </ol>
+      <ul class="templates">
+        <li><b>Import JSON logs</b>导入 JSON 日志：粘贴或打开记录，映射字段，解析时间，选目标表。</li>
+        <li><b>Aggregate over time</b>按时间聚合：按时间窗口分桶，并用 Flow 持续更新。</li>
+        <li><b>Browse a table</b>浏览表：选列和过滤条件，再转到 SQL 里接着查。</li>
+        <li><b>Find anomalies</b>找异常：用 MAD、z-score 或 IQR 给每条序列的某一列打分。</li>
+        <li><b>Search logs</b>搜索日志：整词匹配用 <code>matches_term</code>，子串匹配用 <code>LIKE</code>。</li>
+        <li><b>Set data retention</b>设置数据保留：读出表或数据库的 TTL，然后设置或取消。</li>
+      </ul>
+      <a class="more" href="/grepdash-site/docs/zh/tasks">任务是怎么工作的</a>
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap split">
+      <div>
+        <div class="section-head">
+          <h2>让 agent 也看到同样的东西</h2>
+          <p>通过 GrepDash 的 MCP 服务，Claude Code、Claude Desktop 和各种编辑器可以查询 GreptimeDB、校验看板、起草任务。只需要安装 Bun。</p>
+        </div>
+<pre class="code"><code>git clone https://github.com/JetSquirrel/GrepDash
+claude mcp add grepdash -- bun GrepDash/mcp/server.ts \
+  --url http://localhost:4000 --database public</code></pre>
+        <a class="more" href="/grepdash-site/docs/zh/mcp">配置 MCP 服务</a>
+      </div>
+      <div>
+        <ul class="tools">
+          <li><b>默认只读。</b>不加 <code>--allow-write true</code> 启动时，只执行 SELECT、WITH、SHOW、DESC、EXPLAIN 和 TQL。</li>
+          <li><b>脱敏。</b>看起来像密码、token 或卡号的列，值显示为 <code>******</code>。</li>
+          <li><b>有上限。</b>结果超过行数上限或 1 MiB 就截断，并说明截掉了什么。</li>
+          <li><b>有审计。</b>每次工具调用都记录到 stderr。</li>
+          <li><b>工具。</b>SQL、PromQL、范围查询、查看表结构、EXPLAIN、pipeline、看板校验、Grafana 导入和任务草稿。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div class="section-head">
+        <h2>还没有 GreptimeDB？</h2>
+        <p>如果 <code>localhost</code> 上没有服务响应，GrepDash 会提示帮你装一个：下载适合你系统的最新官方版本，校验 SHA-256，解压到应用的数据目录，再以 standalone 模式启动。不会往系统里装任何东西。</p>
+        <a class="more" href="/grepdash-site/docs/zh/local-greptimedb">在本机运行 GreptimeDB</a>
+      </div>
+      <dl class="facts">
+        <dt>已经装好了？</dt>
+        <dd>如果 <code>PATH</code> 里有 <code>greptime</code>，会优先用它；4000 端口上已经在跑的 GreptimeDB 会直接使用。</dd>
+        <dt>多个服务器</dt>
+        <dd>每个服务器保存一个连接，包括 URL、数据库、Basic 认证和时区，在顶栏切换。密码只有在你要求时才保存。</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="faq" class="tint">
+    <div class="wrap">
+      <div class="section-head"><h2>常见问题</h2></div>
+      <div class="faq">
+        <details><summary>GrepDash 是 Greptime 官方做的吗？</summary><p>不是。GrepDash 是社区项目，不是 Greptime 出品，也未获其认可，与其没有任何关联。它和官方 dashboard 一样，通过 HTTP API 访问 GreptimeDB。</p></details>
+        <details><summary>要花钱吗？</summary><p>不要钱。安装包免费下载，源代码在 GitHub 上。</p></details>
+        <details><summary>支持哪些系统？</summary><p>x86-64 的 Windows、Apple 芯片的 macOS 和 x86-64 的 Linux。从源码构建也能在浏览器里运行，但发布的只有桌面安装包。</p></details>
+        <details><summary>它会把我的数据发到别处吗？</summary><p>GrepDash 只连接你填写的 GreptimeDB 地址。你让它安装 GreptimeDB 时，它会从 GitHub 下载安装包。没有账号，没有遥测，也没有统计分析。</p></details>
+        <details><summary>macOS 提示无法打开应用，怎么办？</summary><p>macOS 版只做了 ad hoc 签名，没有经过公证。按住 Control 点击应用，选择“打开”；或者到“系统设置 → 隐私与安全性”里点“仍要打开”。只需要操作一次。</p></details>
+        <details><summary>能替代官方的 GreptimeDB dashboard 吗？</summary><p>日常要用的功能都有：SQL 和 PromQL 查询、日志、链路、写入数据、pipeline 和 flow。此外还有代码化的看板、任务模板和 MCP 服务。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>连上你的 GreptimeDB</h2>
+        <p>下载应用，填上服务器地址，打开一份看板。</p>
+      </div>
+      <div class="get">
+        <a class="button" data-download href="https://github.com/JetSquirrel/GrepDash/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg><span data-download-label>下载 GrepDash</span></a>
+        <p class="get-note"><a href="/grepdash-site/docs/zh/getting-started">快速上手</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>GrepDash 是社区项目，不是 Greptime 出品，也未获其认可，与其没有任何关联。GreptimeDB 是其所有者的商标。</p>
+    <nav aria-label="页脚">
+      <a href="/grepdash-site/docs/zh/">文档</a>
+      <a href="https://github.com/JetSquirrel/GrepDash">GitHub</a>
+      <a href="https://github.com/JetSquirrel/GrepDash/releases">版本发布</a>
+      <a href="/grepdash-site/llms.txt">llms.txt</a>
+    </nav>
+  </div>
+</footer>
+<script src="/grepdash-site/site.js" defer></script>
+<script src="/grepdash-site/demos.js" defer></script>
+</body>
+</html>
