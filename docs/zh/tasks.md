@@ -142,6 +142,8 @@ description: "GrepDash 的任务模板：导入 JSON 日志、按时间聚合、
 
 选好目标后，GrepDash 会用 `SHOW CREATE TABLE` 或 `SHOW CREATE DATABASE` 读取它当前的保留期并显示出来。**Check again** 重新读取。GrepDash 将要执行的语句显示在 **The change** 下面：`ALTER TABLE … SET 'ttl' = '…'`，或 `UNSET 'ttl'`。
 
+GreptimeDB 1.3 不能用加了引号的名字修改数据库。所以像 `public`、`app_logs` 这样的数据库名，GrepDash 直接写原名；需要引号的名字（比如带大写字母或连字符），GrepDash 会提示这次修改可能失败。
+
 在你点 **Apply retention** 之前，什么都不会改变。点了之后 GrepDash 会先确认，说明将要发生什么，例如 **Delete data older than 30d in app_logs?** 删除的行无法恢复。GreptimeDB 在后台清理过期的行，所以删除可能不会立刻体现出来。
 
 只有应用本身能执行保留期修改。[MCP 服务](/zh/mcp#drafts)可以准备保留期草稿并显示语句，但会拒绝执行。

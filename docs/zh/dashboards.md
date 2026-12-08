@@ -1,11 +1,11 @@
 ---
 title: "GrepDash HCL 看板格式参考"
-description: "用 HCL 编写 GrepDash 看板：dashboard、variable、row、panel 块，面板类型与属性，宏，变量与多选格式，文件夹，以及实时编辑器。"
+description: "用 HCL 编写 GrepDash 看板：dashboard、variable、row、panel 块，面板类型与属性，宏，变量与多选格式，文件夹，以及可拖动面板的编辑器。"
 ---
 
 # 用 HCL 写看板
 
-GrepDash 的看板就是一段 HCL 文本：一个 `dashboard` 块，里面是变量和一行行面板，每个面板用 PromQL 或 SQL 查询。HCL 本身就是看板。你在实时预览旁边编辑它，可以复制、放进代码仓库，也可以让 AI 助手来写，再[校验一遍](/zh/mcp#tools)。
+GrepDash 的看板就是一段 HCL 文本：一个 `dashboard` 块，里面是变量和一行行面板，每个面板用 PromQL 或 SQL 查询。HCL 本身就是看板。你可以直接改文本，也可以拖动面板，让 GrepDash 把改动写回 HCL。你可以复制它、放进代码仓库，也可以让 AI 助手来写，再[校验一遍](/zh/mcp#tools)。
 
 ```hcl
 dashboard "service-overview" {
@@ -286,17 +286,37 @@ GrepDash 也认识 [GreptimeDB Grafana 数据源](https://github.com/GreptimeTea
 
 ### 编辑 {#editing}
 
-编辑器左边是 HCL，右边是看板预览。停止输入片刻后，预览就会更新。
+编辑器一次显示一个视图，用工具栏里的 **Graph** 和 **Code** 切换：
 
-HCL 下方按行列出问题：错误，比如缺少查询或数值越界；警告，比如未知属性。点一个问题，光标会跳到对应行。没有问题时显示 **No problems**。
+- **Graph**（编辑器打开时的视图）用实时数据画出看板，你可以用鼠标摆放面板。
+- **Code** 显示 HCL。
+
+两者是同一个看板：在一边做的改动，切到另一边时就在那里。
+
+#### 在 Graph 视图里摆放面板 {#graph-view}
+
+- **移动**：按住面板的标题栏拖动。放在另一个面板的左半边，就落在它前面；放在右半边，就落在它后面。放在某一行的标题上，就放到那一行的末尾。用键盘时，聚焦标题栏，按 `Alt+←` 或 `Alt+→` 向前或向后移动一格，可以跨行。
+- **调整大小**：拖动面板右下角。宽度按 24 列对齐，高度按 30 点一行对齐，范围同 [`width` 和 `height`](#panels)。手机大小的窗口里不显示这个把手。
+- **删除**：点面板标题栏里的 **×**。
+- **撤销**：**Undo** 一步一步撤回这些改动。
+
+每个改动都会立刻以一次小的文本编辑写进 HCL：移动会搬动面板的块（连同它上方紧挨着的注释），调整大小会设置 `width` 和 `height`，删除会去掉这个块。文件的其他部分保持你写的样子，注释也不会丢。每次改动都有提示，比如 **Moved p99 latency** 或 **cpu: 12 of 24 columns wide, 8 high**。
+
+HCL 有错误时，Graph 视图显示 **The dashboard shows once its HCL reads**，给出第一个错误，并提供 **Show the code**，在出错的行打开 Code 视图。
+
+#### 问题与保存 {#problems}
+
+两个视图下方都会按行列出问题：错误，比如缺少查询或数值越界；警告，比如未知属性。点一个问题，会打开 Code 视图并把光标放到对应行。没有问题时显示 **No problems**。
 
 有错误时 **Save** 不会保存，并提示第一个错误。警告不影响保存。
 
-HCL 上方的工具栏：
+#### 工具栏 {#toolbar}
 
 - **Add panel**：在看板末尾追加一个模板面板，按类型命名（`timeseries_1`、`stat_1` 等）。模板有 **Timeseries panel**、**Stat panel**、**Table panel**、**Logs panel**、**Bar panel**、**Text panel** 和 **Builder panel (no SQL)**。
-- **Format**：把 HCL 重新排成标准格式，注释会被删掉。
+- **Graph** 和 **Code**。
+- **Undo**，在 Graph 视图里。
+- **Format**，在 Code 视图里：把 HCL 重新排成标准格式，注释会被删掉。
 - **Copy HCL**。
 - **Cancel** 和 **Save**。
 
-HCL 有错误时，预览区显示 **The preview shows once the HCL reads**，并给出第一个错误。
+GrepDash 0.1.0 的编辑器是 HCL 和看板左右并排；Graph 和 Code 视图从之后的版本开始提供。

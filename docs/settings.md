@@ -1,11 +1,11 @@
 ---
 title: "GrepDash settings, connections and keyboard shortcuts"
-description: "Manage GrepDash connection profiles, Basic auth and timezone, theme, preview size, keyboard shortcuts, the sidebar and the database and connection switchers."
+description: "GrepDash settings: connection profiles, Basic auth and timezone, the MCP server for AI assistants, theme, preview size, keyboard shortcuts and switchers."
 ---
 
 # Settings and shortcuts
 
-Open **Settings** at the bottom of the sidebar. It has four cards besides [GreptimeDB on this computer](/local-greptimedb): **Connections**, **Appearance**, **Queries** and **About**.
+Open **Settings** at the bottom of the sidebar. It has five cards besides [GreptimeDB on this computer](/local-greptimedb): **Connections**, **AI assistants (MCP)**, **Appearance**, **Queries** and **About**.
 
 ## Connections {#connections}
 
@@ -38,6 +38,12 @@ The top bar shows the page title and, on the right:
 - **The connection switcher.** Lists the profiles as `name · URL`. Choose one to switch to it, or **Manage connections…** to open **Settings**.
 - **The theme button.** Switches between the light and dark theme.
 
+## AI assistants (MCP) {#mcp}
+
+Installs GrepDash's [MCP server](/mcp), so assistants such as Claude Code, Claude Desktop and Cursor can query GreptimeDB, and gives the setup to paste into them for the connection in use. **Install MCP server** downloads and checks it; **Allow writes** decides whether the setup starts it with `--allow-write true`. See [Install from the app](/mcp#from-the-app).
+
+This card comes with the first release after 0.1.0.
+
 ## Appearance {#appearance}
 
 Choose **System**, **Light** or **Dark**. **System** follows your operating system's setting.
@@ -65,8 +71,9 @@ On macOS, use `Cmd` where this table says `Ctrl`.
 | `Ctrl+T` | Data → SQL | New query tab |
 | `Ctrl+Enter` | Metrics | Run the PromQL query |
 | `Alt+↑`, `Alt+↓` | Start a task, on a selected step | Move the step up or down |
+| `Alt+←`, `Alt+→` | Dashboard editor, Graph view, on a focused panel header | Move the panel one place earlier or later |
 | `Enter` | Search and filter fields | Run the search or query |
 
 ## What GrepDash keeps on this device {#stored}
 
-GrepDash keeps these in its own storage on this device: connection profiles (passwords only when asked), the theme, the sidebar state and preview size, dashboards and folders, SQL tabs and history, task drafts, and which GreptimeDB it installed and whether to start it with GrepDash. None of it is stored in GreptimeDB. A GreptimeDB that GrepDash installs, and its data, are files in GrepDash's data folder; see [GreptimeDB on this computer](/local-greptimedb).
+GrepDash keeps these in its own storage on this device: connection profiles (passwords only when asked), the theme, the sidebar state and preview size, dashboards and folders, SQL tabs and history, task drafts, which GreptimeDB it installed and whether to start it with GrepDash, and which MCP server it installed. None of it is stored in GreptimeDB. A GreptimeDB that GrepDash installs, and its data, are files in GrepDash's data folder; see [GreptimeDB on this computer](/local-greptimedb). So is the MCP server, in its `mcp` folder.

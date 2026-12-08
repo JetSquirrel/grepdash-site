@@ -90,9 +90,10 @@
     ['09:49:55', 'error', 'web-3', 'POST /api/orders 500: db timeout after 3000ms'],
   ];
 
-  /* ---- Dashboards: HCL and preview in step ------------------------------ */
+  /* ---- Dashboards: Graph (drag panels) or Code (the HCL), in step ------- */
 
   const dash = $('[data-pane="dash"]');
+  const board = $('.dash', dash);
   const editor = $('[data-editor]', dash);
   const panels = $('[data-panels]', dash);
   const chosen = new Set(HOSTS);
@@ -113,17 +114,39 @@
     out.push(document.createTextNode(line.slice(last)));
     return out;
   };
-  let hcl = editor.textContent.replace(/^\n/, '').replace(/\s+$/, '').split('\n');
-  let fresh = new Set();
+
+  // The HCL as parts: the lines before the row's panels, each panel's block by
+  // its name, and the lines after. Moving a panel moves its block, as the app
+  // does: the rest of the file stays as written.
+  const source = editor.textContent.replace(/^\n/, '').replace(/\s+$/, '').split('\n');
+  const rowAt = source.findIndex((l) => /^\s*row\s/.test(l));
+  const prefix = source.slice(0, rowAt + 1);
+  const suffix = source.slice(-2);
+  const blocks = {};
+  let layout = [];
+  for (const chunk of source.slice(rowAt + 1, -2).join('\n').split(/\n\s*\n/)) {
+    const name = /panel\s+"([^"]+)"/.exec(chunk)?.[1];
+    if (!name) continue;
+    blocks[name] = chunk.split('\n');
+    layout.push(name);
+  }
+  const hcl = () => [...prefix, ...layout.flatMap((k, i) => (i ? ['', ...blocks[k]] : blocks[k])), ...suffix];
+  let fresh = null; // the block to highlight
   const renderEditor = () => {
-    editor.replaceChildren(...hcl.map((line, i) => el('span', { class: `ln${fresh.has(i) ? ' new' : ''}` }, ...highlight(line || ' '))));
+    const lines = hcl();
+    let from = -1;
+    let to = -1;
+    if (fresh) {
+      from = lines.findIndex((l) => l.includes(`panel "${fresh}"`));
+      to = from + blocks[fresh].length - 1;
+    }
+    editor.replaceChildren(...lines.map((line, i) => el('span', { class: `ln${i >= from && i <= to && from >= 0 ? ' new' : ''}` }, ...highlight(line || ' '))));
     const first = editor.querySelector('.ln.new');
-    if (first) first.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+    if (first && board.dataset.view === 'code') first.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   };
 
   const BLOCKS = {
     errors: [
-      '',
       '    panel "error-rate" {',
       '      type       = "stat"',
       '      width      = 6',
@@ -133,7 +156,6 @@
       '    }',
     ],
     requests: [
-      '',
       '    panel "requests" {',
       '      type   = "bar"',
       '      width  = 18',
@@ -141,7 +163,6 @@
       '    }',
     ],
     builder: [
-      '',
       '    panel "p99-trend" {',
       '      type  = "timeseries"',
       '      width = 24',
@@ -154,18 +175,22 @@
       '    }',
     ],
   };
+  const NAMES = { errors: 'error-rate', requests: 'requests', builder: 'p99-trend' };
+  const TITLES = { p99: 'p99 latency' };
+  const titleOf = (name) => TITLES[name] ?? name;
+
   const addBlock = (kind) => {
     if (added.has(kind)) return;
     added.add(kind);
-    // Into the row, before its closing brace (the second-to-last line).
-    const at = hcl.length - 2;
-    hcl = [...hcl.slice(0, at), ...BLOCKS[kind], ...hcl.slice(at)];
-    fresh = new Set(BLOCKS[kind].map((_, i) => at + i).filter((i) => hcl[i]));
+    const name = NAMES[kind];
+    blocks[name] = BLOCKS[kind];
+    layout.push(name);
+    fresh = name;
     renderEditor();
-    renderPanels(kind);
+    renderPanels(name);
     const item = $(`[data-add="${kind}"]`, dash);
     if (item) item.disabled = true;
-    announce(`Added the ${item?.textContent ?? kind} to the HCL and the preview.`);
+    announce(`Added the ${item?.textContent ?? kind} to the dashboard and its HCL.`);
   };
 
   const hosts = () => HOSTS.filter((h) => chosen.has(h));
@@ -219,61 +244,172 @@
   const legend = (valueOf) =>
     el('div', { class: 'legend' }, ...hosts().map((h) => el('span', {}, el('i', { style: `background:${COLORS[HOSTS.indexOf(h)]}` }), h, el('b', { text: valueOf(h) }))));
 
-  const panel = (width, title, ...body) => el('div', { class: `panel ${width}` }, el('h5', { text: title }), ...body);
+  // Six dots, as the app's grip icon.
+  const gripIcon = () => {
+    const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+    for (const cx of [9, 15]) for (const cy of [6, 12, 18]) icon.append(svg('circle', { cx, cy, r: 1.6 }));
+    return icon;
+  };
+  const panel = (name, width, ...body) => {
+    const grip = el('button', {
+      type: 'button',
+      class: 'grip',
+      'data-grip': name,
+      'aria-label': `Move ${titleOf(name)}`,
+      title: 'Drag to move; Alt+Left and Alt+Right move it one place',
+    }, gripIcon());
+    return el('div', { class: `panel ${width}`, 'data-panel': name }, el('div', { class: 'panel-head' }, el('h5', { text: titleOf(name) }), grip), ...body);
+  };
 
-  const renderPanels = (justAdded) => {
+  const drawPanel = (name) => {
     const list = hosts();
-    const worst = list.length ? Math.max(...list.map((h) => p99[h])) : 0;
-    const out = [];
-    out.push(
-      panel('w6', 'p99 latency',
+    if (name === 'p99') {
+      const worst = list.length ? Math.max(...list.map((h) => p99[h])) : 0;
+      return panel(name, 'w6',
         el('div', { class: `stat-value${worst > 250 ? ' bad' : ''}` }, list.length ? String(worst) : '–', el('small', { text: 'ms' })),
-        el('div', { class: 'sub', text: worst > 250 ? 'Above 250 ms' : 'Under 250 ms' })),
-    );
-    out.push(
-      panel('w18', 'cpu',
-        lineChart((h) => cpu[h], { unit: '%', label: 'CPU by host over the last hour' }),
-        legend((h) => `${cpu[h][MINUTES - 1]}%`)),
-    );
-    const lines = LOGS.filter(([, , host]) => chosen.has(host));
-    out.push(panel('w24', 'errors',
-      el('div', { class: 'loglines' }, ...(lines.length
-        ? lines.map(([t, lv, host, msg]) => el('div', {}, el('time', { text: t }), el('span', { class: `lv ${lv}`, text: lv }), `${host}  ${msg}`))
-        : [el('div', { class: 'sub', text: 'No rows for the chosen hosts.' })]))));
-    // Added panels follow in the order their blocks went into the HCL.
-    for (const kind of added) {
-      if (kind === 'errors') {
-        const rate = list.length ? Math.max(...list.map((h) => errorRate[h])) : 0;
-        out.push(panel('w6', 'error-rate',
-          el('div', { class: `stat-value${rate > 1 ? ' bad' : ''}` }, rate.toFixed(1), el('small', { text: '%' })),
-          el('div', { class: 'sub', text: rate > 1 ? 'Above 1 %' : 'Under 1 %' })));
-      } else if (kind === 'requests') {
-        const W = 400;
-        const H = 90;
-        const max = Math.max(...HOSTS.map((h) => requests[h]));
-        const chart = svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Requests per host in the last hour', style: 'height:90px' });
-        const bars = svg('g', { class: 'bars' });
-        list.forEach((h, i) => {
-          const bw = W / Math.max(list.length, 1) - 24;
-          const bh = (requests[h] / max) * (H - 8);
-          bars.append(svg('rect', { x: i * (W / list.length) + 12, y: H - bh, width: bw, height: bh, fill: COLORS[HOSTS.indexOf(h)] }));
-        });
-        chart.append(bars);
-        out.push(panel('w18', 'requests', chart, legend((h) => requests[h].toLocaleString('en'))));
-      } else if (kind === 'builder') {
-        out.push(panel('w24', 'p99-trend',
-          lineChart((h) => cpu[h].map((v) => Math.round(p99[h] * (0.7 + v / 160))), { unit: ' ms', label: 'p99 latency by host over the last hour' }),
-          legend((h) => `${p99[h]} ms`)));
-      }
+        el('div', { class: 'sub', text: worst > 250 ? 'Above 250 ms' : 'Under 250 ms' }));
     }
-    panels.replaceChildren(...out);
-    if (justAdded) {
-      const titles = { errors: 'error-rate', requests: 'requests', builder: 'p99-trend' };
-      const node = [...panels.children].find((p) => p.querySelector('h5')?.textContent === titles[justAdded]);
+    if (name === 'cpu') return panel(name, 'w18', lineChart((h) => cpu[h], { unit: '%', label: 'CPU by host over the last hour' }), legend((h) => `${cpu[h][MINUTES - 1]}%`));
+    if (name === 'errors') {
+      const lines = LOGS.filter(([, , host]) => chosen.has(host));
+      return panel(name, 'w24',
+        el('div', { class: 'loglines' }, ...(lines.length
+          ? lines.map(([t, lv, host, msg]) => el('div', {}, el('time', { text: t }), el('span', { class: `lv ${lv}`, text: lv }), `${host}  ${msg}`))
+          : [el('div', { class: 'sub', text: 'No rows for the chosen hosts.' })])));
+    }
+    if (name === 'error-rate') {
+      const rate = list.length ? Math.max(...list.map((h) => errorRate[h])) : 0;
+      return panel(name, 'w6',
+        el('div', { class: `stat-value${rate > 1 ? ' bad' : ''}` }, rate.toFixed(1), el('small', { text: '%' })),
+        el('div', { class: 'sub', text: rate > 1 ? 'Above 1 %' : 'Under 1 %' }));
+    }
+    if (name === 'requests') {
+      const W = 400;
+      const H = 90;
+      const max = Math.max(...HOSTS.map((h) => requests[h]));
+      const chart = svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Requests per host in the last hour', style: 'height:90px' });
+      const bars = svg('g', { class: 'bars' });
+      list.forEach((h, i) => {
+        const bw = W / Math.max(list.length, 1) - 24;
+        const bh = (requests[h] / max) * (H - 8);
+        bars.append(svg('rect', { x: i * (W / list.length) + 12, y: H - bh, width: bw, height: bh, fill: COLORS[HOSTS.indexOf(h)] }));
+      });
+      chart.append(bars);
+      return panel(name, 'w18', chart, legend((h) => requests[h].toLocaleString('en')));
+    }
+    return panel(name, 'w24',
+      lineChart((h) => cpu[h].map((v) => Math.round(p99[h] * (0.7 + v / 160))), { unit: ' ms', label: 'p99 latency by host over the last hour' }),
+      legend((h) => `${p99[h]} ms`));
+  };
+
+  // The panels in the order their blocks have in the HCL.
+  const renderPanels = (highlighted) => {
+    panels.replaceChildren(...layout.map(drawPanel));
+    if (highlighted) {
+      const node = $(`[data-panel="${highlighted}"]`, panels);
       node?.classList.add('new');
       node?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
     }
   };
+
+  // ---- Moving panels: drag a grip, or Alt+arrows on it; Undo steps back.
+  const undoButton = $('[data-undo]', dash);
+  const history = [];
+  const move = (name, next) => {
+    if (next.join() === layout.join()) return;
+    history.push(layout);
+    layout = next;
+    fresh = name;
+    undoButton.disabled = false;
+    renderEditor();
+    renderPanels(name);
+    $(`[data-grip="${name}"]`, panels)?.focus();
+    toast('dash', `Moved ${titleOf(name)}`, '');
+  };
+  const without = (name) => layout.filter((k) => k !== name);
+  const step = (name, dir) => {
+    const i = layout.indexOf(name);
+    const j = i + dir;
+    if (j < 0 || j >= layout.length) return;
+    const next = without(name);
+    next.splice(j, 0, name);
+    move(name, next);
+  };
+  undoButton.addEventListener('click', () => {
+    const previous = history.pop();
+    if (!previous) return;
+    // Back to the order before the last move; a panel added since stays, at the end.
+    layout = [...previous, ...layout.filter((k) => !previous.includes(k))];
+    fresh = null;
+    undoButton.disabled = !history.length;
+    renderEditor();
+    renderPanels();
+    announce('Undid the last layout change.');
+  });
+
+  // Where a panel dropped at (x, y) goes: before the panel under (or nearest
+  // to) the pointer when on its left half, else after it.
+  const dropTarget = (name, x, y) => {
+    let best = null;
+    for (const node of $$('[data-panel]', panels)) {
+      if (node.dataset.panel === name) continue;
+      const r = node.getBoundingClientRect();
+      const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (!best || d < best.d) best = { node, d, before: x < r.left + r.width / 2 };
+    }
+    return best;
+  };
+  let drag = null;
+  const clearMarks = () => $$('.drop-before, .drop-after', panels).forEach((n) => n.classList.remove('drop-before', 'drop-after'));
+  panels.addEventListener('pointerdown', (e) => {
+    const grip = e.target.closest('[data-grip]');
+    if (!grip || e.button !== 0) return;
+    e.preventDefault();
+    const node = grip.closest('[data-panel]');
+    drag = { name: grip.dataset.grip, node, x: e.clientX, y: e.clientY, target: null };
+    node.classList.add('dragging');
+    grip.setPointerCapture(e.pointerId);
+  });
+  panels.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    drag.node.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)`;
+    clearMarks();
+    drag.target = dropTarget(drag.name, e.clientX, e.clientY);
+    drag.target?.node.classList.add(drag.target.before ? 'drop-before' : 'drop-after');
+  });
+  const endDrag = (commit) => {
+    if (!drag) return;
+    const { name, node, target } = drag;
+    drag = null;
+    clearMarks();
+    node.classList.remove('dragging');
+    node.style.transform = '';
+    if (!commit || !target) return;
+    const next = without(name);
+    const at = next.indexOf(target.node.dataset.panel) + (target.before ? 0 : 1);
+    next.splice(at, 0, name);
+    move(name, next);
+  };
+  panels.addEventListener('pointerup', (e) => endDrag(Math.hypot(e.clientX - (drag?.x ?? e.clientX), e.clientY - (drag?.y ?? e.clientY)) > 6));
+  panels.addEventListener('pointercancel', () => endDrag(false));
+  panels.addEventListener('keydown', (e) => {
+    const grip = e.target.closest('[data-grip]');
+    if (!grip || !e.altKey) return;
+    const dir = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    step(grip.dataset.grip, dir);
+  });
+
+  // ---- Graph | Code: the dashboard or its HCL, one at a time.
+  const viewButtons = $$('[data-view-btn]', dash);
+  const showView = (view) => {
+    board.dataset.view = view;
+    for (const b of viewButtons) b.setAttribute('aria-pressed', String(b.dataset.viewBtn === view));
+    undoButton.hidden = view !== 'graph';
+    if (view === 'code') renderEditor();
+  };
+  for (const b of viewButtons) b.addEventListener('click', () => showView(b.dataset.viewBtn));
 
   // The host variable: multi-select with All, as `multi = true, all = true`.
   const varButtons = $$('[data-host]', dash);
@@ -340,7 +476,7 @@
     t.querySelector('b').textContent = title;
     t.querySelector('span').textContent = detail;
     t.hidden = false;
-    announce(`${title}. ${detail}`);
+    announce(detail ? `${title}. ${detail}` : title);
     clearTimeout(t._timer);
     t._timer = setTimeout(() => (t.hidden = true), 3200);
   };
@@ -348,6 +484,7 @@
   renderEditor();
   syncVars();
   renderPanels();
+  showView('graph');
 
   /* ---- Start a task: Import JSON logs ----------------------------------- */
 

@@ -78,6 +78,9 @@ description: "GrepDash 常见问题的解决办法：macOS 拒绝打开应用、
 
 | 信息 | 原因和解决办法 |
 | --- | --- |
+| **The GrepDash … release has no MCP server for …. Releases after 0.1.0 include one.** | **Install MCP server** 下载的是与应用同版本的服务，而 GrepDash 0.1.0 发布时没有附带它。升级 GrepDash，或者[从源码运行服务](/zh/mcp#from-source) |
+| **GrepDash publishes no MCP server for … on ….** | 发布页提供 Windows x86_64、Linux x86_64 和 Apple 芯片 macOS 版的服务。其他平台请用 Bun [从源码运行](/zh/mcp#from-source) |
+| **The MCP server is in use: quit the assistants that run it, then try again** | 有助手正在运行旧版本，而 Windows 不能替换正在运行的程序。退出它，再点一次 **Update to …**，然后重新启动助手 |
 | **Dangerous operation blocked: Forbidden `…` operation. This server is read-only; start it with --allow-write true to change data.** | 服务默认只读，而这个查询会写入。需要写入时，用 `--allow-write true` 启动服务。见[安全](/zh/mcp#safety) |
 | **… changes server state and is refused in read-only mode. Start the server with --allow-write true to allow it.** | `create_pipeline`、`delete_pipeline` 和 `apply_draft` 需要 `--allow-write true` |
 | **Retention changes delete data, so they are applied in GrepDash, where the user confirms them.** | `apply_draft` 从不执行保留期修改。在应用里打开[设置数据保留期](/zh/tasks#set-data-retention) |

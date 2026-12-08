@@ -1,11 +1,11 @@
 ---
 title: "GrepDash 设置、连接与快捷键"
-description: "管理 GrepDash 的连接配置、Basic 认证和时区，主题，预览行数，键盘快捷键，侧边栏，以及数据库和连接的切换。"
+description: "GrepDash 设置：连接配置、Basic 认证和时区，供 AI 助手使用的 MCP 服务，主题，预览行数，键盘快捷键，以及数据库和连接的切换。"
 ---
 
 # 设置与快捷键
 
-**Settings**（设置）在侧边栏最下面。除了[在本机运行 GreptimeDB](/zh/local-greptimedb) 那张卡片，还有四张卡片：**Connections**、**Appearance**、**Queries** 和 **About**。
+**Settings**（设置）在侧边栏最下面。除了[在本机运行 GreptimeDB](/zh/local-greptimedb) 那张卡片，还有五张卡片：**Connections**、**AI assistants (MCP)**、**Appearance**、**Queries** 和 **About**。
 
 ## 连接 {#connections}
 
@@ -38,6 +38,12 @@ GrepDash 可以保存多个连接配置，一次使用其中一个。左侧列�
 - **连接切换器。** 以 `名称 · URL` 的形式列出各个配置。选一个即可切换过去；选 **Manage connections…** 会打开 **Settings**。
 - **主题按钮。** 在浅色和深色主题之间切换。
 
+## AI 助手（MCP） {#mcp}
+
+安装 GrepDash 的 [MCP 服务](/zh/mcp)，让 Claude Code、Claude Desktop、Cursor 等助手可以查询 GreptimeDB，并针对当前连接给出可以直接粘贴的配置。**Install MCP server** 负责下载和校验；**Allow writes** 决定配置里是否以 `--allow-write true` 启动。见[在应用里安装](/zh/mcp#from-the-app)。
+
+这张卡片从 0.1.0 之后的第一个版本开始提供。
+
 ## 外观 {#appearance}
 
 可选 **System**（跟随系统）、**Light**（浅色）或 **Dark**（深色）。**System** 跟随操作系统的设置。
@@ -65,8 +71,9 @@ GrepDash 可以保存多个连接配置，一次使用其中一个。左侧列�
 | `Ctrl+T` | Data → SQL | 新建查询标签页 |
 | `Ctrl+Enter` | Metrics | 执行 PromQL 查询 |
 | `Alt+↑`、`Alt+↓` | Start a task，选中某个步骤时 | 上移或下移该步骤 |
+| `Alt+←`、`Alt+→` | 看板编辑器的 Graph 视图，聚焦面板标题栏时 | 把面板向前或向后移动一格 |
 | `Enter` | 搜索框和过滤框 | 执行搜索或查询 |
 
 ## GrepDash 在本机保存的内容 {#stored}
 
-GrepDash 在本机自己的存储里保存这些内容：连接配置（仅在你要求时保存密码）、主题、侧边栏状态和预览行数、看板和文件夹、SQL 标签页和历史、任务草稿，以及它安装了哪个 GreptimeDB、是否随 GrepDash 启动。这些都不会存进 GreptimeDB。GrepDash 安装的 GreptimeDB 及其数据，是 GrepDash 数据目录里的文件，见[在本机运行 GreptimeDB](/zh/local-greptimedb)。
+GrepDash 在本机自己的存储里保存这些内容：连接配置（仅在你要求时保存密码）、主题、侧边栏状态和预览行数、看板和文件夹、SQL 标签页和历史、任务草稿，它安装了哪个 GreptimeDB、是否随 GrepDash 启动，以及它安装了哪个版本的 MCP 服务。这些都不会存进 GreptimeDB。GrepDash 安装的 GreptimeDB 及其数据，是 GrepDash 数据目录里的文件，见[在本机运行 GreptimeDB](/zh/local-greptimedb)。MCP 服务也一样，在其中的 `mcp` 文件夹里。

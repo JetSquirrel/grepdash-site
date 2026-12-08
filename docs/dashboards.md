@@ -1,11 +1,11 @@
 ---
 title: "GrepDash dashboards in HCL: format reference"
-description: "Write GrepDash dashboards as HCL: dashboard, variable, row and panel blocks, panel types and attributes, macros, variables, folders and the live editor."
+description: "Write GrepDash dashboards as HCL: dashboard, variable, row and panel blocks, panel types, macros, variables, folders, and the editor that drags panels."
 ---
 
 # Dashboards in HCL
 
-A GrepDash dashboard is a block of HCL text: a `dashboard` block with variables and rows of panels, each panel with PromQL or SQL. The HCL is the dashboard. You edit it next to a live preview, and you can copy it, keep it in a repository, or have an AI assistant write it and [check it](/mcp#tools).
+A GrepDash dashboard is a block of HCL text: a `dashboard` block with variables and rows of panels, each panel with PromQL or SQL. The HCL is the dashboard. You edit it as text, or drag its panels into place and let GrepDash write the change into the HCL. You can copy it, keep it in a repository, or have an AI assistant write it and [check it](/mcp#tools).
 
 ```hcl
 dashboard "service-overview" {
@@ -286,17 +286,37 @@ Above the panels are the variable menus, the time range, auto refresh (**Auto re
 
 ### Editing {#editing}
 
-The editor shows the HCL on the left and the dashboard on the right. The preview follows your typing after a short pause.
+The editor shows one view at a time. Switch between them with **Graph** and **Code** in its toolbar.
 
-Below the HCL, problems are listed by line: errors such as a missing query or a value out of range, and warnings such as an unknown attribute. Click a problem to put the cursor on its line. With no problems, the list says **No problems**.
+- **Graph** (where the editor opens) draws the dashboard with live data, and you arrange its panels with the pointer.
+- **Code** shows the HCL.
+
+Both are the same dashboard: a change in one is there when you switch to the other.
+
+#### Arranging panels in Graph view {#graph-view}
+
+- **Move**: drag a panel by its header. It lands before the panel you drop it on when you drop on that panel's left half, and after it on its right half. Drop it on a row's header to put it at the end of that row. With the keyboard, focus the header and press `Alt+←` or `Alt+→` to move it one place earlier or later, across rows.
+- **Resize**: drag the panel's bottom-right corner. Width snaps to columns of 24 and height to rows of 30 points, within the limits of [`width` and `height`](#panels). The handle isn't shown on a phone-sized window.
+- **Remove**: the **×** in a panel's header.
+- **Undo**: steps back through these changes, one at a time.
+
+Each change is written into the HCL at once, as a small text edit: a move moves the panel's block (with the comments just above it), a resize sets its `width` and `height`, and a remove deletes the block. The rest of the file stays as you wrote it, comments and all. A message confirms each change, such as **Moved p99 latency** or **cpu: 12 of 24 columns wide, 8 high**.
+
+When the HCL has errors, Graph view says **The dashboard shows once its HCL reads**, names the first error, and offers **Show the code**, which opens Code view on that line.
+
+#### Problems and saving {#problems}
+
+Below either view, problems are listed by line: errors such as a missing query or a value out of range, and warnings such as an unknown attribute. Click a problem to open Code view with the cursor on its line. With no problems, the list says **No problems**.
 
 **Save** refuses while there are errors and shows the first one. Warnings don't stop a save.
 
-The toolbar above the HCL has:
+#### The toolbar {#toolbar}
 
 - **Add panel**: appends a panel from a template at the end of the dashboard, named after its type (`timeseries_1`, `stat_1`, …). Templates: **Timeseries panel**, **Stat panel**, **Table panel**, **Logs panel**, **Bar panel**, **Text panel** and **Builder panel (no SQL)**.
-- **Format**: rewrites the HCL in a standard layout. Comments are dropped.
+- **Graph** and **Code**.
+- **Undo**, in Graph view.
+- **Format**, in Code view: rewrites the HCL in a standard layout. Comments are dropped.
 - **Copy HCL**.
 - **Cancel** and **Save**.
 
-When the HCL has errors, the preview says **The preview shows once the HCL reads** and names the first error.
+GrepDash 0.1.0 shows the HCL and the dashboard side by side instead; Graph and Code views come with the release after it.

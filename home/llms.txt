@@ -1,6 +1,6 @@
 # GrepDash
 
-> GrepDash is a free, unofficial desktop app for GreptimeDB (Windows x86-64, macOS Apple silicon, Linux x86-64): dashboards written in HCL with a live preview, a PromQL metrics explorer, log search with live tail, a trace waterfall and service map, task templates that preview with a dry run before they write, tables/SQL/writes/pipelines/flows, and an MCP server for AI agents that is read-only by default. It is a community project, not made by or affiliated with Greptime.
+> GrepDash is a free, unofficial desktop app for GreptimeDB (Windows x86-64, macOS Apple silicon, Linux x86-64): dashboards written in HCL whose panels you can also drag and resize, a PromQL metrics explorer, log search with live tail, a trace waterfall and service map, task templates that preview with a dry run before they write, tables/SQL/writes/pipelines/flows, and an MCP server for AI agents that is read-only by default and installs from the app's Settings. It is a community project, not made by or affiliated with Greptime.
 
 The product page is also served as Markdown, and every documentation page is served as Markdown at its address plus `.md`.
 

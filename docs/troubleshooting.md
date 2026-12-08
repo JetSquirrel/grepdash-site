@@ -78,6 +78,9 @@ These messages appear in **Settings → GreptimeDB on this computer**.
 
 | Message | Cause and fix |
 | --- | --- |
+| **The GrepDash … release has no MCP server for …. Releases after 0.1.0 include one.** | **Install MCP server** downloads the server of the app's own version, and GrepDash 0.1.0 was released without one. Update GrepDash, or [run the server from source](/mcp#from-source) |
+| **GrepDash publishes no MCP server for … on ….** | Releases have the server for Windows x86_64, Linux x86_64 and macOS on Apple silicon. Elsewhere, [run it from source](/mcp#from-source) with Bun |
+| **The MCP server is in use: quit the assistants that run it, then try again** | An assistant is running the old copy, and Windows won't replace a running program. Quit it, click **Update to …** again, then restart it |
 | **Dangerous operation blocked: Forbidden `…` operation. This server is read-only; start it with --allow-write true to change data.** | The server is read-only by default, and the query writes. Start it with `--allow-write true` if you want writes. See [Safety](/mcp#safety) |
 | **… changes server state and is refused in read-only mode. Start the server with --allow-write true to allow it.** | `create_pipeline`, `delete_pipeline` and `apply_draft` need `--allow-write true` |
 | **Retention changes delete data, so they are applied in GrepDash, where the user confirms them.** | `apply_draft` never applies retention. Open [Set data retention](/tasks#set-data-retention) in the app |

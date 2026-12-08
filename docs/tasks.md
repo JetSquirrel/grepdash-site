@@ -142,6 +142,8 @@ Steps: **Table or database** → **Keep data for**.
 
 When you choose a target, GrepDash reads its current retention with `SHOW CREATE TABLE` or `SHOW CREATE DATABASE` and says what it is. **Check again** reads it again. The statement GrepDash will run is shown under **The change**: `ALTER TABLE … SET 'ttl' = '…'`, or `UNSET 'ttl'`.
 
+GreptimeDB 1.3 can't alter a database by a quoted name. GrepDash writes a database name such as `public` or `app_logs` bare. For a name that needs quotes, such as one with capitals or a dash, it warns that the change may fail.
+
 Nothing changes until you click **Apply retention**. GrepDash then asks first, saying what will happen, for example **Delete data older than 30d in app_logs?** Deleted rows can't be restored. GreptimeDB removes expired rows in the background, so a deletion may not show at once.
 
 Only the app applies retention changes. The [MCP server](/mcp#drafts) can prepare a retention draft and show the statement, but refuses to run it.
