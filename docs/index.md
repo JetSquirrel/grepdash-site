@@ -44,6 +44,6 @@ features:
     linkText: MCP reference
 ---
 
-These pages describe [GrepDash v0.1.0](https://github.com/JetSquirrel/GrepDash/releases/latest). GrepDash is a community project and is not affiliated with Greptime.
+These pages describe [GrepDash v0.4.0](https://github.com/JetSquirrel/GrepDash/releases/latest). GrepDash is a community project and is not affiliated with Greptime.
 
 Start with [installing and connecting](/getting-started). For reference, see the [dashboard HCL format](/dashboards), [settings and shortcuts](/settings) and [troubleshooting](/troubleshooting).

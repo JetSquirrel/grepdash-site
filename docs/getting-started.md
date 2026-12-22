@@ -9,20 +9,20 @@ GrepDash is a desktop app for GreptimeDB. It reads and writes through GreptimeDB
 
 ## 1. Download {#download}
 
-Download the archive for your system from the [latest release](https://github.com/JetSquirrel/GrepDash/releases/latest). These pages describe v0.1.0.
+Download the archive for your system from the [latest release](https://github.com/JetSquirrel/GrepDash/releases/latest). These pages describe v0.4.0.
 
 | System | File |
 | --- | --- |
-| macOS, Apple silicon | `GrepDash-0.1.0-macos-arm64.zip` |
-| Windows, x64 | `GrepDash-0.1.0-windows-x86_64.zip` |
-| Linux, x64 | `GrepDash-0.1.0-linux-x86_64.tar.gz` |
+| macOS, Apple silicon | `GrepDash-0.4.0-macos-arm64.zip` |
+| Windows, x64 | `GrepDash-0.4.0-windows-x86_64.zip` |
+| Linux, x64 | `GrepDash-0.4.0-linux-x86_64.tar.gz` |
 
 The release also has `SHA256SUMS`, with one SHA-256 per archive. To check a download, hash it and compare the result with its line in `SHA256SUMS`:
 
 ```sh
-shasum -a 256 GrepDash-0.1.0-macos-arm64.zip          # macOS
-sha256sum GrepDash-0.1.0-linux-x86_64.tar.gz          # Linux
-certutil -hashfile GrepDash-0.1.0-windows-x86_64.zip SHA256   # Windows
+shasum -a 256 GrepDash-0.4.0-macos-arm64.zip          # macOS
+sha256sum GrepDash-0.4.0-linux-x86_64.tar.gz          # Linux
+certutil -hashfile GrepDash-0.4.0-windows-x86_64.zip SHA256   # Windows
 ```
 
 There is no Intel macOS build and no ARM build for Windows or Linux.
@@ -45,14 +45,14 @@ Extract the zip and run `GrepDash\GrepDash.exe`. The app runs from the extracted
 ### Linux
 
 ```sh
-tar -xzf GrepDash-0.1.0-linux-x86_64.tar.gz
+tar -xzf GrepDash-0.4.0-linux-x86_64.tar.gz
 ./GrepDash/GrepDash
 ```
 
 The app runs from the extracted folder.
 
 ::: details Building from source, and the browser version
-GrepDash is built with [NSH](https://nsh.dev). With NSH 0.8.1 or newer and Rust installed, `nsh run .` in a clone of the repository starts the desktop app. `nsh run . --target web` runs it in a browser instead; the browser version needs the extra WebAssembly tools listed in the repository's README. Only the three desktop builds are published.
+GrepDash is built with [NSH](https://nsh.dev). With NSH 0.10.0 or newer and Rust installed, `nsh run .` in a clone of the repository starts the desktop app. `nsh run . --target web` runs it in a browser instead; the browser version needs the extra WebAssembly tools listed in the repository's README. Only the three desktop builds are published.
 :::
 
 ## 3. Connect to GreptimeDB {#connect}
@@ -122,7 +122,7 @@ The script sends no username or password.
 
 The sidebar has two groups, **Observe** and **Data tools**, with **Settings** at the bottom.
 
-1. **Dashboards** lists one example, **Service overview**. Open it. With demo data it shows requests, error rate, latency, CPU by host and recent errors. Click **Edit** to see the HCL behind it, next to a live preview. See [Dashboards in HCL](/dashboards).
+1. **Dashboards** lists one example, **Service overview**. Open it. With demo data it shows requests, error rate, latency, CPU by host and recent errors. Click **Edit** to drag, resize and remove its panels in **Graph** view, or switch to **Code** to see the HCL behind it. See [Dashboards in HCL](/dashboards).
 2. **Metrics** lists metric names and tables with numeric columns. Click `host_stats{__field__="cpu"}`, then click the `host` label chip and pick a value to narrow the query. See [Metrics](/metrics-logs-traces#metrics).
 3. **Logs** opens `app_logs`. Type a word in **Search messages…**, or a SQL condition such as `"level" = 'error'` in the **WHERE** field, and press Enter. Click a line, then **View trace**. See [Logs](/metrics-logs-traces#logs).
 4. **Traces** lists recent traces and opens one with errors first. Click **Service map** to see how the five services call each other. See [Traces](/metrics-logs-traces#traces).

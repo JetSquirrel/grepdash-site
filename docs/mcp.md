@@ -13,8 +13,8 @@ The server is **read-only unless you start it with `--allow-write true`**.
 
 The server is one program, `grepdash-mcp`, with nothing else to install. There are three ways to get it.
 
-::: info Releases after 0.1.0
-The Settings card and the release downloads come with the first GrepDash release after 0.1.0. With 0.1.0, [run the server from source](#from-source).
+::: info GrepDash 0.2.0 or newer
+The Settings card and the release downloads need GrepDash 0.2.0 or newer. With 0.1.0, [run the server from source](#from-source).
 :::
 
 ### From the app {#from-the-app}
@@ -32,7 +32,7 @@ When GrepDash is updated, the card says the server is older and offers **Update 
 
 ### From a release {#from-a-release}
 
-Each [GitHub release](https://github.com/JetSquirrel/GrepDash/releases) after 0.1.0 has the server for Windows (x86_64), Linux (x86_64) and macOS (Apple silicon), as `grepdash-mcp-<version>-<platform>-<arch>.tar.gz`, listed in `SHA256SUMS`. Each archive holds the one program:
+Each [GitHub release](https://github.com/JetSquirrel/GrepDash/releases) from 0.2.0 on has the server for Windows (x86_64), Linux (x86_64) and macOS (Apple silicon), as `grepdash-mcp-<version>-<platform>-<arch>.tar.gz`, listed in `SHA256SUMS`. Each archive holds the one program:
 
 ```sh
 tar -xzf grepdash-mcp-<version>-linux-x86_64.tar.gz
