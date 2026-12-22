@@ -40,6 +40,7 @@ description: "GrepDash 常见问题的解决办法：macOS 拒绝打开应用、
 | **Checking the download failed: …** 或 **Unpacking failed: …** | 系统的校验工具或 `tar` 出错。在 Linux 上，确认已安装 `sha256sum` 和 `tar`，并且它们在 PATH 上 |
 | **GreptimeDB did not answer at `http://localhost:4000` within 60 s: …** | GreptimeDB 启动了，但没有及时响应，GrepDash 已将其停止。查看信息下方它输出的最后几行，然后点 **Start GreptimeDB** 重试 |
 | **GreptimeDB stopped (exit …)** | GreptimeDB 退出了。信息下方显示它输出的最后几行 |
+| 在 macOS 或 Linux 上，安装或启动 GreptimeDB、安装 MCP 服务时被拒绝 | GrepDash 0.3.0 在 macOS 和 Linux 上无法运行这些操作所需的程序。请升级到 GrepDash 0.4.0 或更新版本 |
 | **This build of GrepDash can't install programs.** | 你用的构建不能运行程序，比如浏览器版。用页面上给出的某条命令启动 GreptimeDB，再连接它 |
 
 ## 看板 {#dashboards}

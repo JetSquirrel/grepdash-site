@@ -9,20 +9,20 @@ GrepDash 是一个面向 GreptimeDB 的桌面应用，通过 GreptimeDB 的 HTTP
 
 ## 1. 下载 {#download}
 
-从[最新发布页](https://github.com/JetSquirrel/GrepDash/releases/latest)下载对应系统的压缩包。本文档对应 v0.1.0。
+从[最新发布页](https://github.com/JetSquirrel/GrepDash/releases/latest)下载对应系统的压缩包。本文档对应 v0.4.0。
 
 | 系统 | 文件 |
 | --- | --- |
-| macOS，Apple 芯片 | `GrepDash-0.1.0-macos-arm64.zip` |
-| Windows，x64 | `GrepDash-0.1.0-windows-x86_64.zip` |
-| Linux，x64 | `GrepDash-0.1.0-linux-x86_64.tar.gz` |
+| macOS，Apple 芯片 | `GrepDash-0.4.0-macos-arm64.zip` |
+| Windows，x64 | `GrepDash-0.4.0-windows-x86_64.zip` |
+| Linux，x64 | `GrepDash-0.4.0-linux-x86_64.tar.gz` |
 
 发布页还附带 `SHA256SUMS`，里面是每个压缩包的 SHA-256。想校验下载的文件，算一下哈希，再和 `SHA256SUMS` 里对应的那一行比对：
 
 ```sh
-shasum -a 256 GrepDash-0.1.0-macos-arm64.zip          # macOS
-sha256sum GrepDash-0.1.0-linux-x86_64.tar.gz          # Linux
-certutil -hashfile GrepDash-0.1.0-windows-x86_64.zip SHA256   # Windows
+shasum -a 256 GrepDash-0.4.0-macos-arm64.zip          # macOS
+sha256sum GrepDash-0.4.0-linux-x86_64.tar.gz          # Linux
+certutil -hashfile GrepDash-0.4.0-windows-x86_64.zip SHA256   # Windows
 ```
 
 目前没有 Intel Mac 版，也没有 ARM 架构的 Windows 或 Linux 版。
@@ -45,14 +45,14 @@ certutil -hashfile GrepDash-0.1.0-windows-x86_64.zip SHA256   # Windows
 ### Linux
 
 ```sh
-tar -xzf GrepDash-0.1.0-linux-x86_64.tar.gz
+tar -xzf GrepDash-0.4.0-linux-x86_64.tar.gz
 ./GrepDash/GrepDash
 ```
 
 应用直接从解压出的文件夹运行。
 
 ::: details 从源码构建，以及浏览器版
-GrepDash 用 [NSH](https://nsh.dev) 构建。装好 NSH 0.8.1 或更新版本以及 Rust 之后，在仓库目录里执行 `nsh run .` 即可启动桌面版；`nsh run . --target web` 则在浏览器里运行，浏览器版还需要仓库 README 里列出的 WebAssembly 工具。正式发布的只有三个桌面版。
+GrepDash 用 [NSH](https://nsh.dev) 构建。装好 NSH 0.10.0 或更新版本以及 Rust 之后，在仓库目录里执行 `nsh run .` 即可启动桌面版；`nsh run . --target web` 则在浏览器里运行，浏览器版还需要仓库 README 里列出的 WebAssembly 工具。正式发布的只有三个桌面版。
 :::
 
 ## 3. 连接 GreptimeDB {#connect}
@@ -122,7 +122,7 @@ bun scripts/datagen.ts --backfill-minutes 60
 
 侧边栏分两组：**Observe**（观测）和 **Data tools**（数据工具），**Settings** 在最下面。
 
-1. **Dashboards**（看板）里有一个示例 **Service overview**，打开它。有了演示数据，它会显示请求量、错误率、延迟、各主机 CPU 和最近的错误。点 **Edit** 可以看到它背后的 HCL，旁边是实时预览。详见[用 HCL 写看板](/zh/dashboards)。
+1. **Dashboards**（看板）里有一个示例 **Service overview**，打开它。有了演示数据，它会显示请求量、错误率、延迟、各主机 CPU 和最近的错误。点 **Edit** 后，可以在 **Graph** 视图里拖动、缩放和删除面板，切换到 **Code** 则能看到它背后的 HCL。详见[用 HCL 写看板](/zh/dashboards)。
 2. **Metrics**（指标）列出指标名和带数值列的表。点 `host_stats{__field__="cpu"}`，再点 `host` 标签，选一个值来缩小查询范围。详见[指标](/zh/metrics-logs-traces#metrics)。
 3. **Logs**（日志）会打开 `app_logs`。在 **Search messages…** 里输入一个词，或者在 **WHERE** 里写一个 SQL 条件，比如 `"level" = 'error'`，然后回车。点开一行日志，再点 **View trace**。详见[日志](/zh/metrics-logs-traces#logs)。
 4. **Traces**（链路）列出最近的链路，并优先打开一条有错误的。点 **Service map** 看五个服务之间的调用关系。详见[链路](/zh/metrics-logs-traces#traces)。

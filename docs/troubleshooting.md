@@ -40,6 +40,7 @@ These messages appear in **Settings → GreptimeDB on this computer**.
 | **Checking the download failed: …** or **Unpacking failed: …** | The system's checksum tool or `tar` failed. On Linux, make sure `sha256sum` and `tar` are installed and on PATH |
 | **GreptimeDB did not answer at `http://localhost:4000` within 60 s: …** | GreptimeDB started but didn't answer in time, and GrepDash stopped it. Read its last lines under the message, then click **Start GreptimeDB** to try again |
 | **GreptimeDB stopped (exit …)** | GreptimeDB exited. Its last lines are shown under the message |
+| On macOS or Linux, installing or starting GreptimeDB, or installing the MCP server, is denied | GrepDash 0.3.0 can't run the programs these need on macOS and Linux. Update to GrepDash 0.4.0 or newer |
 | **This build of GrepDash can't install programs.** | You are using a build that can't run programs, such as the browser version. Start GreptimeDB with one of the commands shown, then connect to it |
 
 ## Dashboards {#dashboards}

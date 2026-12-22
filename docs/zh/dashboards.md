@@ -319,4 +319,4 @@ HCL 有错误时，Graph 视图显示 **The dashboard shows once its HCL reads**
 - **Copy HCL**。
 - **Cancel** 和 **Save**。
 
-GrepDash 0.1.0 的编辑器是 HCL 和看板左右并排；Graph 和 Code 视图从之后的版本开始提供。
+Graph 和 Code 视图需要 GrepDash 0.2.0 或更新版本。

@@ -319,4 +319,4 @@ Below either view, problems are listed by line: errors such as a missing query o
 - **Copy HCL**.
 - **Cancel** and **Save**.
 
-GrepDash 0.1.0 shows the HCL and the dashboard side by side instead; Graph and Code views come with the release after it.
+Graph and Code views need GrepDash 0.2.0 or newer.

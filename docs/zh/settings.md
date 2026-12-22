@@ -42,7 +42,7 @@ GrepDash 可以保存多个连接配置，一次使用其中一个。左侧列�
 
 安装 GrepDash 的 [MCP 服务](/zh/mcp)，让 Claude Code、Claude Desktop、Cursor 等助手可以查询 GreptimeDB，并针对当前连接给出可以直接粘贴的配置。**Install MCP server** 负责下载和校验；**Allow writes** 决定配置里是否以 `--allow-write true` 启动。见[在应用里安装](/zh/mcp#from-the-app)。
 
-这张卡片从 0.1.0 之后的第一个版本开始提供。
+这张卡片需要 GrepDash 0.2.0 或更新版本。
 
 ## 外观 {#appearance}
 

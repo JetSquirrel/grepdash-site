@@ -42,7 +42,7 @@ The top bar shows the page title and, on the right:
 
 Installs GrepDash's [MCP server](/mcp), so assistants such as Claude Code, Claude Desktop and Cursor can query GreptimeDB, and gives the setup to paste into them for the connection in use. **Install MCP server** downloads and checks it; **Allow writes** decides whether the setup starts it with `--allow-write true`. See [Install from the app](/mcp#from-the-app).
 
-This card comes with the first release after 0.1.0.
+This card needs GrepDash 0.2.0 or newer.
 
 ## Appearance {#appearance}
 

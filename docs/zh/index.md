@@ -44,6 +44,6 @@ features:
     linkText: MCP 参考
 ---
 
-本文档对应 [GrepDash v0.1.0](https://github.com/JetSquirrel/GrepDash/releases/latest)。GrepDash 是社区项目，与 Greptime 无关联。
+本文档对应 [GrepDash v0.4.0](https://github.com/JetSquirrel/GrepDash/releases/latest)。GrepDash 是社区项目，与 Greptime 无关联。
 
 第一次用，先看[安装与连接](/zh/getting-started)。查阅参考，可以看 [HCL 看板格式](/zh/dashboards)、[设置与快捷键](/zh/settings)和[常见问题](/zh/troubleshooting)。
